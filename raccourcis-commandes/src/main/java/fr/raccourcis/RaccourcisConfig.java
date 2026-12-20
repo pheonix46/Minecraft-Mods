@@ -14,12 +14,12 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Liste des raccourcis, enregistrée dans config/raccourcis.json. */
+/** Liste des raccourcis, enregistrée dans config/raccourcis-commandes/raccourcis.json. */
 public final class RaccourcisConfig {
 	public static final int MAXIMUM = 24;
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-	private static final Path FICHIER = FabricLoader.getInstance().getConfigDir().resolve("raccourcis.json");
+	private static final Path FICHIER = fr.raccourcis.Dossier.fichier("raccourcis", "raccourcis");
 
 	private static List<Raccourci> raccourcis = new ArrayList<>();
 

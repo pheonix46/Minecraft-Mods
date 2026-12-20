@@ -12,10 +12,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Apparence de la barre de l'inventaire, dans config/raccourcis-barre.json. */
+/** Apparence de la barre de l'inventaire, dans config/raccourcis-commandes/barre.json. */
 public final class BarreConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final Path FICHIER = FabricLoader.getInstance().getConfigDir().resolve("raccourcis-barre.json");
+	private static final Path FICHIER = fr.raccourcis.Dossier.fichier("barre", "raccourcis-barre");
 
 	public enum Opacite {
 		INVISIBLE("Invisible", "Invisible", 0x00), LEGERE("Légère", "Light", 0x60), MOYENNE("Moyenne", "Medium", 0xA0),

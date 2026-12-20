@@ -27,12 +27,12 @@ import java.util.Map;
 
 /**
  * Le contenu du coffre de l'Ender tel qu'il était à la dernière fermeture, par serveur (ou monde solo)
- * et par joueur, dans config/raccourcis-ender.json. Rien n'est demandé au serveur : c'est ce que vous avez vu.
+ * et par joueur, dans config/raccourcis-commandes/ender.json. Rien n'est demandé au serveur : c'est ce que vous avez vu.
  */
 public final class MemoireEnder {
 	public static final int CASES = 27;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final Path FICHIER = FabricLoader.getInstance().getConfigDir().resolve("raccourcis-ender.json");
+	private static final Path FICHIER = fr.raccourcis.Dossier.fichier("ender", "raccourcis-ender");
 
 	public record Souvenir(long quand, NonNullList<ItemStack> cases) {
 	}

@@ -15,12 +15,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Réglages du compteur d'entités, dans config/raccourcis-entites.json.
+ * Réglages du compteur d'entités, dans config/raccourcis-commandes/entites.json.
  * Chaque réglage est un choix parmi quelques valeurs : pas de nombres à taper.
  */
 public final class EntitesConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final Path FICHIER = FabricLoader.getInstance().getConfigDir().resolve("raccourcis-entites.json");
+	private static final Path FICHIER = fr.raccourcis.Dossier.fichier("entites", "raccourcis-entites");
 
 	public enum Coin {
 		HAUT_GAUCHE("Haut gauche"), HAUT_DROITE("Haut droite"), BAS_GAUCHE("Bas gauche"), BAS_DROITE("Bas droite");

@@ -14,12 +14,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Réglages du navigateur, dans config/raccourcis-navigateur.json. Au premier lancement, les favoris de
+ * Réglages du navigateur, dans config/raccourcis-commandes/navigateur.json. Au premier lancement, les favoris de
  * l'ancien mod test (config/navigateur.json) sont repris.
  */
 public final class NavigateurConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final Path FICHIER = FabricLoader.getInstance().getConfigDir().resolve("raccourcis-navigateur.json");
+	private static final Path FICHIER = fr.raccourcis.Dossier.fichier("navigateur", "raccourcis-navigateur");
 	private static final Path ANCIEN = FabricLoader.getInstance().getConfigDir().resolve("navigateur.json");
 
 	/** Zooms proposés par le bouton des réglages ; 0 = automatique. */

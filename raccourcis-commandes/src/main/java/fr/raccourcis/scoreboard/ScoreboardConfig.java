@@ -12,10 +12,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Réglages du scoreboard, dans config/raccourcis-scoreboard.json. */
+/** Réglages du scoreboard, dans config/raccourcis-commandes/scoreboard.json. */
 public final class ScoreboardConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final Path FICHIER = FabricLoader.getInstance().getConfigDir().resolve("raccourcis-scoreboard.json");
+	private static final Path FICHIER = fr.raccourcis.Dossier.fichier("scoreboard", "raccourcis-scoreboard");
 
 	public enum Style {
 		MODERNE("Moderne", "Modern"), ORIGINE("D'origine", "Vanilla"), MASQUE("Masqué", "Hidden");

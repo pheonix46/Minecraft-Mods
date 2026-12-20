@@ -13,7 +13,7 @@ Mod **Fabric** côté client pour **Minecraft Java 26.3** : une barre de boutons
   - **Entités** et **Scoreboard** : voir plus bas.
 - L'écran rouvre le dernier onglet utilisé.
 - Avec **Mod Menu**, le même écran s'ouvre depuis le bouton « Config » du mod.
-- Réglages enregistrés dans `config/raccourcis.json` (la liste) et `config/raccourcis-barre.json` (la barre).
+- Réglages enregistrés dans `config/raccourcis-commandes/raccourcis.json` (la liste) et `config/raccourcis-commandes/barre.json` (la barre).
 
 Commandes de départ : Établi `/craft`, Enclume `/anvil`, Tailleur de pierre `/stonecutter`, Hiver `/hiver`, GG!, Bienvenue!.
 
@@ -46,7 +46,7 @@ Commandes de départ : Établi `/craft`, Enclume `/anvil`, Tailleur de pierre `/
 
 - Avant chaque clic, le mod vérifie que le contenu correspond exactement à ce qui était prévu ; à la moindre différence (correction du serveur, objet ajouté, coffre fermé), il s'arrête. Rien n'est perdu.
 - Refusé en mode créatif ou spectateur, avec un objet sur le curseur, si un sac (bundle) est dans la zone, ou au-delà de 400 clics.
-- Réglages dans `config/raccourcis-tri.json` :
+- Réglages dans `config/raccourcis-commandes/tri.json` :
 
 ```json
 {
@@ -72,8 +72,8 @@ Onglet **Chat** des réglages, chaque fonction s'active séparément ; tout se p
 - **Messages répétés** regroupés en une ligne : « (x2) », « (x3) »…
 - **Historique** de 100, 300, 500 (par défaut) ou 1000 lignes, au lieu de 100.
 - **Ctrl + clic** sur une ligne du chat : elle est copiée dans le presse-papier, sans l'heure.
-- Réglages dans `config/raccourcis-chat.json`.
-- **Mémoire du coffre de l'Ender** : à chaque fermeture d'un coffre de l'Ender, son contenu est noté (pour chaque serveur et chaque monde). Au survol d'un coffre de l'Ender dans l'inventaire, une grille montre ce dernier contenu connu, avec depuis quand (« Vu il y a 5 min »). Enregistré dans `config/raccourcis-ender.json`.
+- Réglages dans `config/raccourcis-commandes/chat.json`.
+- **Mémoire du coffre de l'Ender** : à chaque fermeture d'un coffre de l'Ender, son contenu est noté (pour chaque serveur et chaque monde). Au survol d'un coffre de l'Ender dans l'inventaire, une grille montre ce dernier contenu connu, avec depuis quand (« Vu il y a 5 min »). Enregistré dans `config/raccourcis-commandes/ender.json`.
 
 ## Navigateur dans le jeu
 
@@ -83,7 +83,7 @@ Un navigateur web dans Minecraft, pour consulter un wiki ou la page de vote sans
 - **Liens du chat** : la fenêtre « Voulez-vous ouvrir ce lien ? » gagne un bouton **« Ouvrir dans le jeu »**.
 - **Raccourcis web** : un raccourci de la barre dont la commande est une adresse (`https://…`) ouvre cette page dans le navigateur du jeu (sans MCEF Modern ou navigateur désactivé : la fenêtre habituelle du jeu, pour l'ouvrir dans votre navigateur ou la copier). L'adresse n'est jamais envoyée dans le chat.
 - **Onglet « Navigateur »** des réglages : activer / désactiver le navigateur, le bouton des liens du chat, le zoom (automatique ou fixe), ouvrir le navigateur et gérer les favoris.
-- **Premier lancement** : Chromium (environ 360 Mo) est téléchargé une seule fois dans `config/mcef-modern`. Réglages et favoris dans `config/raccourcis-navigateur.json`.
+- **Premier lancement** : Chromium (environ 360 Mo) est téléchargé une seule fois dans `config/mcef-modern`. Réglages et favoris dans `config/raccourcis-commandes/navigateur.json`.
 - Le navigateur ne remplit rien à votre place (ni captcha ni mot de passe) : c'est une simple fenêtre web.
 
 ## Langues
@@ -111,7 +111,7 @@ Un petit panneau, du même style que la barre, affiche les entités autour de vo
   - **Auto** : affichée si présente ;
   - **Toujours** : épinglée en haut, même à 0 ;
   - **Jamais** : masquée.
-- Réglages enregistrés dans `config/raccourcis-entites.json`.
+- Réglages enregistrés dans `config/raccourcis-commandes/entites.json`.
 
 Le mod ne compte que les entités que le serveur envoie à votre jeu : la portée réelle dépend donc du serveur.
 
@@ -124,18 +124,19 @@ Le tableau de droite (scoreboard) garde son contenu (lignes, couleurs et ordre e
   - **Molette** sur le tableau : taille de 50 % à 200 %.
   - **Style** : Moderne, D'origine (le tableau du jeu) ou Masqué ; **Fond** : léger, moyen ou fort ; **Nombres** : afficher ou masquer les nombres rouges ; **Position d'origine**.
 - La position est enregistrée en proportion de l'écran : le tableau reste au même endroit si la fenêtre change de taille.
-- Réglages dans `config/raccourcis-scoreboard.json`.
+- Réglages dans `config/raccourcis-commandes/scoreboard.json`.
 
 ## Installation
 
 1. Il faut **Fabric Loader 0.20.1+** et **Fabric API** pour 26.3.
-2. Copiez [`telechargement/raccourcis-1.10.0-fabric-26.3.jar`](telechargement/raccourcis-1.10.0-fabric-26.3.jar) dans le dossier `mods` de votre profil (retirez l'ancienne version du mod s'il y en a une).
+2. Copiez [`telechargement/raccourcis-1.10.1-fabric-26.3.jar`](telechargement/raccourcis-1.10.1-fabric-26.3.jar) dans le dossier `mods` de votre profil (retirez l'ancienne version du mod s'il y en a une).
 3. Facultatif, pour le navigateur : ajoutez aussi [MCEF Modern](https://modrinth.com/mod/mcef-modern) 0.3.4+ pour 26.3 au dossier `mods`.
 
 Le mod ne fait rien qu'on ne puisse taper soi-même dans le chat, mais vérifiez que le serveur autorise les mods clients.
 
 ## Versions
 
+- **1.10.1** : toute la configuration est rangée dans un seul dossier, `config/raccourcis-commandes/` (un fichier par fonction). Les anciens fichiers `config/raccourcis-*.json` sont déplacés automatiquement au premier lancement : copie, vérification, puis suppression de l'ancien seulement si la copie est identique.
 - **1.10.0** : chat amélioré (heure, messages répétés regroupés, historique plus long, Ctrl + clic pour copier) et anti-perte des objets verrouillés (Q, lâcher hors de l'inventaire, shift-clic en option).
 - **1.9.1** : le cadenas des cases verrouillées passe en haut à gauche, à cheval sur le bord de la case, pour ne plus cacher la barre d'usure des outils ; le fichier s'appelle désormais `raccourcis-<version>-fabric-<version de Minecraft>.jar`.
 - **1.9.0** : navigateur web dans le jeu (touche N, avec MCEF Modern, facultatif), bouton « Ouvrir dans le jeu » pour les liens du chat, raccourcis vers une adresse web, onglet « Navigateur » dans les réglages.

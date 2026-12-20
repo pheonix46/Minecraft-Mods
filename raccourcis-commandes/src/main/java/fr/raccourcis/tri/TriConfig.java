@@ -13,12 +13,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Réglages du tri, dans config/raccourcis-tri.json.
+ * Réglages du tri, dans config/raccourcis-commandes/tri.json.
  * ticksEntreClics : 3 par défaut (environ 7 clics par seconde). Plus grand = plus lent et plus sûr.
  */
 public final class TriConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final Path FICHIER = FabricLoader.getInstance().getConfigDir().resolve("raccourcis-tri.json");
+	private static final Path FICHIER = fr.raccourcis.Dossier.fichier("tri", "raccourcis-tri");
 
 	private static Donnees donnees = new Donnees();
 

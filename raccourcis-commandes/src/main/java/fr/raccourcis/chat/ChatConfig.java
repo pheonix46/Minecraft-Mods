@@ -10,10 +10,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Réglages du chat amélioré, dans config/raccourcis-chat.json. */
+/** Réglages du chat amélioré, dans config/raccourcis-commandes/chat.json. */
 public final class ChatConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-	private static final Path FICHIER = FabricLoader.getInstance().getConfigDir().resolve("raccourcis-chat.json");
+	private static final Path FICHIER = fr.raccourcis.Dossier.fichier("chat", "raccourcis-chat");
 	/** Nombres de lignes proposés pour l'historique (le jeu en garde 100). */
 	public static final int[] HISTORIQUES = {100, 300, 500, 1000};
 
