@@ -1,6 +1,7 @@
 {
+  "key.raccourcis.navigateur": "In-game browser",
   "key.raccourcis.compteur": "Entity counter (show/hide)",
   "key.category.raccourcis.raccourcis": "Command shortcuts",
   "key.raccourcis.verrou": "Lock a slot (hover in inventory)",
-  "modmenu.descriptionTranslation.raccourcis": "A button bar above the inventory to run your server commands in one click, careful chest and inventory sorting, quick deposit, chest search, locked slots, shulker and ender chest previews, an entity counter and a freely placed scoreboard."
+  "modmenu.descriptionTranslation.raccourcis": "A button bar above the inventory to run your server commands in one click, careful chest and inventory sorting, quick deposit, chest search, locked slots, shulker and ender chest previews, an entity counter, a freely placed scoreboard and an in-game web browser (with the MCEF Modern mod)."
 }

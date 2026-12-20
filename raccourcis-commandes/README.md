@@ -64,6 +64,17 @@ Commandes de départ : Établi `/craft`, Enclume `/anvil`, Tailleur de pierre `/
 - **Cases verrouillées** : survolez une case de votre inventaire et appuyez sur **V** (modifiable dans Options → Contrôles). Un petit cadenas en bas à gauche de la case l'indique ; le tri et le dépôt n'y touchent plus. Encore V pour la déverrouiller.
 - **Mémoire du coffre de l'Ender** : à chaque fermeture d'un coffre de l'Ender, son contenu est noté (pour chaque serveur et chaque monde). Au survol d'un coffre de l'Ender dans l'inventaire, une grille montre ce dernier contenu connu, avec depuis quand (« Vu il y a 5 min »). Enregistré dans `config/raccourcis-ender.json`.
 
+## Navigateur dans le jeu
+
+Un navigateur web dans Minecraft, pour consulter un wiki ou la page de vote sans quitter le jeu. Il demande le mod **[MCEF Modern](https://modrinth.com/mod/mcef-modern)** (Chromium), qui reste **facultatif** : sans lui, le reste du mod fonctionne normalement, simplement sans navigateur.
+
+- **Touche N** (modifiable dans Options → Contrôles) : ouvre le navigateur sur la dernière page consultée. Boutons précédent / suivant / recharger, barre d'adresse (une adresse, ou des mots pour une recherche), zoom − / +, favoris ☆ et leurs raccourcis sous la barre. Échap ferme le navigateur.
+- **Liens du chat** : la fenêtre « Voulez-vous ouvrir ce lien ? » gagne un bouton **« Ouvrir dans le jeu »**.
+- **Raccourcis web** : un raccourci de la barre dont la commande est une adresse (`https://…`) ouvre cette page dans le navigateur du jeu (sans MCEF Modern ou navigateur désactivé : la fenêtre habituelle du jeu, pour l'ouvrir dans votre navigateur ou la copier). L'adresse n'est jamais envoyée dans le chat.
+- **Onglet « Navigateur »** des réglages : activer / désactiver le navigateur, le bouton des liens du chat, le zoom (automatique ou fixe), ouvrir le navigateur et gérer les favoris.
+- **Premier lancement** : Chromium (environ 360 Mo) est téléchargé une seule fois dans `config/mcef-modern`. Réglages et favoris dans `config/raccourcis-navigateur.json`.
+- Le navigateur ne remplit rien à votre place (ni captcha ni mot de passe) : c'est une simple fenêtre web.
+
 ## Langues
 
 Le mod suit la langue du jeu : **français**, ou **anglais** pour toutes les autres langues.
@@ -107,12 +118,14 @@ Le tableau de droite (scoreboard) garde son contenu (lignes, couleurs et ordre e
 ## Installation
 
 1. Il faut **Fabric Loader 0.20.1+** et **Fabric API** pour 26.3.
-2. Copiez [`telechargement/raccourcis-commandes-1.8.1.jar`](telechargement/raccourcis-commandes-1.8.1.jar) dans le dossier `mods` de votre profil.
+2. Copiez [`telechargement/raccourcis-commandes-1.9.0.jar`](telechargement/raccourcis-commandes-1.9.0.jar) dans le dossier `mods` de votre profil.
+3. Facultatif, pour le navigateur : ajoutez aussi [MCEF Modern](https://modrinth.com/mod/mcef-modern) 0.3.4+ pour 26.3 au dossier `mods`.
 
 Le mod ne fait rien qu'on ne puisse taper soi-même dans le chat, mais vérifiez que le serveur autorise les mods clients.
 
 ## Versions
 
+- **1.9.0** : navigateur web dans le jeu (touche N, avec MCEF Modern, facultatif), bouton « Ouvrir dans le jeu » pour les liens du chat, raccourcis vers une adresse web, onglet « Navigateur » dans les réglages.
 - **1.8.1** : l'infobulle d'un objet passe de nouveau devant les cadenas et le surlignage de la recherche ; cadenas plus petit, en bas à gauche de la case, pour ne cacher ni l'objet ni la quantité.
 - **1.8.0** : dépôt rapide dans le coffre, recherche dans les coffres (aussi dans les Shulker), cases verrouillées (touche V), mémoire du coffre de l'Ender, traduction anglaise, licence CC0 dans la fiche du mod (elle indiquait MIT par erreur).
 - **1.7.0** : tri des Shulker affiné (boîtes renommées devant, ordre de l'inventaire créatif, les plus pleines d'abord, ordre par contenu / couleur / nom, vides au début ou à la fin, Shulker laissées en place au choix), jauge de remplissage et résumé du contenu.
@@ -133,7 +146,7 @@ Java 25 est nécessaire.
 ./gradlew build
 ```
 
-Le fichier `.jar` est créé dans `build/libs/`. `./gradlew runClient` lance une version de test du jeu avec le mod.
+Le fichier `.jar` est créé dans `build/libs/`. `./gradlew runClient` lance une version de test du jeu avec le mod (et MCEF Modern ; `-PsansMcef` pour la lancer sans).
 
 ## Licence
 

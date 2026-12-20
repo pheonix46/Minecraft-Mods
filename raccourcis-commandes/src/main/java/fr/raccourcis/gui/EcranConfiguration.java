@@ -120,7 +120,7 @@ public class EcranConfiguration extends EcranModerne {
 			commande.setMaxLength(256);
 			commande.setValue(r.commande);
 			commande.moveCursorToStart(false);
-			commande.setHint(Component.literal(Langue.t("/commande ou message", "/command or message")));
+			commande.setHint(Component.literal(Langue.t("/commande, message ou https://…", "/command, message or https://…")));
 			commande.setResponder(valeur -> r.commande = valeur);
 			addRenderableWidget(commande);
 
@@ -282,7 +282,7 @@ public class EcranConfiguration extends EcranModerne {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 		entete(graphics, Langue.t("Nom", "Name"), colNom, largNom);
-		entete(graphics, Langue.t("Commande (/...) ou message", "Command (/...) or message"), colCommande, largCommande + 20);
+		entete(graphics, Langue.t("Commande (/...), message ou adresse web", "Command (/...), message or web address"), colCommande, largCommande + 20);
 		entete(graphics, Langue.t("Icône (objet du jeu)", "Icon (game item)"), colId, colIdLargeur);
 		for (int i = 0; i < emplacementsIcones.size(); i++) {
 			int[] pos = emplacementsIcones.get(i);
@@ -292,7 +292,7 @@ public class EcranConfiguration extends EcranModerne {
 			graphics.centeredText(this.font, Langue.t("Aucune commande : cliquez sur « + Ajouter ».", "No commands: click \"+ Add\"."), this.width / 2, HAUT_LISTE + 6, GRIS);
 		}
 		String compte = travail.size() + "/" + RaccourcisConfig.MAXIMUM + Langue.t(" commandes", " commands");
-		String bas = compte + Langue.t(" · Tab complète l'icône · sans « / », le texte part dans le chat", " · Tab completes the icon · without \"/\", the text goes to chat");
+		String bas = compte + Langue.t(" · Tab complète l'icône · sans « / », le texte part dans le chat · https://… ouvre la page", " · Tab completes the icon · without \"/\", the text goes to chat · https://… opens the page");
 		if (this.font.width(bas) > this.width - 8) {
 			bas = compte + Langue.t(" · Tab complète l'icône", " · Tab completes the icon");
 		}

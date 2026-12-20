@@ -12,9 +12,22 @@ repositories {
 		name = 'Terraformers'
 		url = 'https://maven.terraformersmc.com/releases/'
 	}
+	// MCEF Modern (Chromium) : facultative, seulement pour le navigateur intégré
+	maven {
+		name = 'Dimaskama'
+		url = 'https://maven.dimaskama.net/releases'
+	}
 }
 
 loom {
+	// « -PdossierJeu=... » : lancer le jeu de test dans un autre dossier (Chromium refuse les chemins trop longs).
+	if (project.hasProperty('dossierJeu')) {
+		runs {
+			client {
+				runDir = project.property('dossierJeu')
+			}
+		}
+	}
 	mods {
 		"raccourcis" {
 			sourceSet sourceSets.main
@@ -27,6 +40,13 @@ dependencies {
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+	// Le navigateur se compile contre MCEF Modern, mais le mod ne l'exige pas : sans elle, le navigateur est
+	// simplement indisponible. « gradlew runClient -PsansMcef » lance le jeu de test sans MCEF Modern.
+	compileOnly "net.dimaskama:mcef-modern:${project.mcef_modern_version}"
+	compileOnly "me.friwi:jcef-api:${project.jcef_api_version}"
+	if (!project.hasProperty('sansMcef')) {
+		localRuntime "net.dimaskama:mcef-modern:${project.mcef_modern_version}"
+	}
 }
 
 processResources {

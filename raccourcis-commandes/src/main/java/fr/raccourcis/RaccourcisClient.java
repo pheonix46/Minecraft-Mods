@@ -1,5 +1,7 @@
 package fr.raccourcis;
 
+import fr.raccourcis.navigateur.Navigateur;
+import java.net.URI;
 import fr.raccourcis.entites.CompteurEntites;
 import fr.raccourcis.entites.EntitesConfig;
 import fr.raccourcis.gui.BoutonModerne;
@@ -23,6 +25,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -62,6 +65,7 @@ public class RaccourcisClient implements ClientModInitializer {
 		Depot.enregistrer();
 		Verrous.enregistrer();
 		MemoireEnder.charger();
+		Navigateur.enregistrer();
 		EntitesConfig.charger();
 		CompteurEntites.enregistrer();
 		ScoreboardConfig.charger();
@@ -217,7 +221,10 @@ public class RaccourcisClient implements ClientModInitializer {
 		BarreRaccourcis.placer(centre, acces.raccourcis$getTopPos(), cadre, boutons, premierOutil);
 	}
 
-	/** « /commande » est envoyée comme une commande, tout le reste comme un message dans le chat. */
+	/**
+	 * « /commande » est envoyée comme une commande, une adresse web (https://…) s'ouvre dans le navigateur,
+	 * tout le reste part comme un message dans le chat.
+	 */
 	public static void executer(Minecraft minecraft, Raccourci raccourci) {
 		if (minecraft.player == null) {
 			return;
@@ -225,6 +232,17 @@ public class RaccourcisClient implements ClientModInitializer {
 		ClientPacketListener connexion = minecraft.player.connection;
 		String texte = raccourci.commande.trim();
 		if (texte.isEmpty()) {
+			return;
+		}
+		if (Navigateur.estAdresseWeb(texte)) {
+			// Une adresse web : le navigateur du jeu s'il est là, sinon la fenêtre habituelle du jeu
+			// (ouvrir dans le navigateur de l'ordinateur, copier ou annuler).
+			if (!Navigateur.ouvrir(texte)) {
+				try {
+					ConfirmLinkScreen.confirmLinkNow(minecraft.gui.screen(), URI.create(texte));
+				} catch (IllegalArgumentException ignored) {
+				}
+			}
 			return;
 		}
 		if (texte.startsWith("/")) {
