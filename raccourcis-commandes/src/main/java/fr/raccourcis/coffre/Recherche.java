@@ -19,7 +19,10 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import java.text.Normalizer;
+import java.util.Collections;
 import java.util.Locale;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.function.IntSupplier;
 
 /**
@@ -30,6 +33,8 @@ import java.util.function.IntSupplier;
 public final class Recherche {
 	private static final int ACCENT = 0xFF6CB6FF;
 	private static String requete = "";
+	/** Écrans qui ont le champ de recherche (oubliés tout seuls à leur fermeture). */
+	private static final Set<AbstractContainerScreen<?>> ECRANS = Collections.newSetFromMap(new WeakHashMap<>());
 
 	private Recherche() {
 	}
@@ -52,7 +57,7 @@ public final class Recherche {
 		};
 		placer.run();
 		ScreenEvents.beforeExtract(ecran).register((s, g, x, y, delta) -> placer.run());
-		ScreenEvents.afterExtract(ecran).register((s, g, x, y, delta) -> surligner(ecran, g));
+		ECRANS.add(ecran);
 
 		// Tant qu'on écrit, les touches vont au champ (sinon « E » fermerait le coffre, « 1 » déplacerait un objet…).
 		ScreenKeyboardEvents.allowKeyPress(ecran).register((s, evenement) -> {
@@ -78,27 +83,24 @@ public final class Recherche {
 		});
 	}
 
-	private static void surligner(AbstractContainerScreen<?> ecran, GuiGraphicsExtractor g) {
+	/** Appelé pour chaque case, après l'objet et avant la quantité. */
+	public static void surligner(AbstractContainerScreen<?> ecran, GuiGraphicsExtractor g, Slot slot) {
+		if (!ECRANS.contains(ecran) || !slot.hasItem() || !slot.isActive()) {
+			return;
+		}
 		String cherche = normaliser(requete.trim());
 		if (cherche.isEmpty()) {
 			return;
 		}
-		AbstractContainerScreenAccessor acces = (AbstractContainerScreenAccessor) ecran;
-		g.nextStratum();
-		for (Slot slot : ecran.getMenu().slots) {
-			if (!slot.hasItem() || !slot.isActive()) {
-				continue;
-			}
-			int x = acces.raccourcis$getLeftPos() + slot.x;
-			int y = acces.raccourcis$getTopPos() + slot.y;
-			if (correspond(slot.getItem(), cherche)) {
-				g.fill(x - 1, y - 1, x + 17, y, ACCENT);
-				g.fill(x - 1, y + 16, x + 17, y + 17, ACCENT);
-				g.fill(x - 1, y, x, y + 16, ACCENT);
-				g.fill(x + 16, y, x + 17, y + 16, ACCENT);
-			} else {
-				g.fill(x, y, x + 16, y + 16, 0xB0101218);
-			}
+		int x = slot.x;
+		int y = slot.y;
+		if (correspond(slot.getItem(), cherche)) {
+			g.fill(x - 1, y - 1, x + 17, y, ACCENT);
+			g.fill(x - 1, y + 16, x + 17, y + 17, ACCENT);
+			g.fill(x - 1, y, x, y + 16, ACCENT);
+			g.fill(x + 16, y, x + 17, y + 16, ACCENT);
+		} else {
+			g.fill(x, y, x + 16, y + 16, 0xB0101218);
 		}
 	}
 

@@ -61,7 +61,7 @@ Commandes de départ : Établi `/craft`, Enclume `/anvil`, Tailleur de pierre `/
 
 - **Déposer dans le coffre** : le bouton entonnoir, sous ⇅ à côté d'un coffre, range dans le coffre les objets de votre inventaire **qu'il contient déjà** (barre d'action et cases verrouillées exclues). Les clics suivent la vitesse du tri.
 - **Recherche** : un champ « Rechercher… » à droite du coffre. Les objets qui correspondent sont encadrés, les autres grisés ; les boîtes de Shulker qui contiennent l'objet cherché sont encadrées aussi. Les accents sont ignorés. Échap ou Entrée pour quitter le champ.
-- **Cases verrouillées** : survolez une case de votre inventaire et appuyez sur **V** (modifiable dans Options → Contrôles). Un cadenas l'indique ; le tri et le dépôt n'y touchent plus. Encore V pour la déverrouiller.
+- **Cases verrouillées** : survolez une case de votre inventaire et appuyez sur **V** (modifiable dans Options → Contrôles). Un petit cadenas en bas à gauche de la case l'indique ; le tri et le dépôt n'y touchent plus. Encore V pour la déverrouiller.
 - **Mémoire du coffre de l'Ender** : à chaque fermeture d'un coffre de l'Ender, son contenu est noté (pour chaque serveur et chaque monde). Au survol d'un coffre de l'Ender dans l'inventaire, une grille montre ce dernier contenu connu, avec depuis quand (« Vu il y a 5 min »). Enregistré dans `config/raccourcis-ender.json`.
 
 ## Langues
@@ -107,12 +107,13 @@ Le tableau de droite (scoreboard) garde son contenu (lignes, couleurs et ordre e
 ## Installation
 
 1. Il faut **Fabric Loader 0.20.1+** et **Fabric API** pour 26.3.
-2. Copiez [`telechargement/raccourcis-commandes-1.8.0.jar`](telechargement/raccourcis-commandes-1.8.0.jar) dans le dossier `mods` de votre profil.
+2. Copiez [`telechargement/raccourcis-commandes-1.8.1.jar`](telechargement/raccourcis-commandes-1.8.1.jar) dans le dossier `mods` de votre profil.
 
 Le mod ne fait rien qu'on ne puisse taper soi-même dans le chat, mais vérifiez que le serveur autorise les mods clients.
 
 ## Versions
 
+- **1.8.1** : l'infobulle d'un objet passe de nouveau devant les cadenas et le surlignage de la recherche ; cadenas plus petit, en bas à gauche de la case, pour ne cacher ni l'objet ni la quantité.
 - **1.8.0** : dépôt rapide dans le coffre, recherche dans les coffres (aussi dans les Shulker), cases verrouillées (touche V), mémoire du coffre de l'Ender, traduction anglaise, licence CC0 dans la fiche du mod (elle indiquait MIT par erreur).
 - **1.7.0** : tri des Shulker affiné (boîtes renommées devant, ordre de l'inventaire créatif, les plus pleines d'abord, ordre par contenu / couleur / nom, vides au début ou à la fin, Shulker laissées en place au choix), jauge de remplissage et résumé du contenu.
 - **1.6.0** : boîtes de Shulker triées par contenu, aperçu du contenu en grille aux couleurs de la boîte.

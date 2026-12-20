@@ -6,7 +6,6 @@ import fr.raccourcis.entites.CompteurEntites;
 import fr.raccourcis.mixin.AbstractContainerScreenAccessor;
 import fr.raccourcis.tri.TriConfig;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -16,12 +15,18 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
+
 /**
  * Cases verrouillées : touche V (réglable) sur une case de l'inventaire pour la verrouiller ou la
  * déverrouiller. Le tri et le dépôt ne touchent jamais une case verrouillée ; un cadenas la signale.
  */
 public final class Verrous {
 	private static KeyMapping touche;
+	/** Écrans où les verrous sont affichés (oubliés tout seuls à leur fermeture). */
+	private static final Set<AbstractContainerScreen<?>> ECRANS = Collections.newSetFromMap(new WeakHashMap<>());
 
 	private Verrous() {
 	}
@@ -51,38 +56,38 @@ public final class Verrous {
 			}
 			return false;
 		});
-		ScreenEvents.afterExtract(ecran).register((s, g, x, y, delta) -> dessiner(ecran, g));
+		ECRANS.add(ecran);
 	}
 
-	private static void dessiner(AbstractContainerScreen<?> ecran, GuiGraphicsExtractor g) {
-		AbstractContainerScreenAccessor acces = (AbstractContainerScreenAccessor) ecran;
-		boolean premier = true;
-		for (Slot slot : ecran.getMenu().slots) {
-			if (!(slot.container instanceof Inventory) || slot.getContainerSlot() >= 36
-					|| !TriConfig.verrouillee(slot.getContainerSlot())) {
-				continue;
-			}
-			if (premier) {
-				g.nextStratum();
-				premier = false;
-			}
-			int x = acces.raccourcis$getLeftPos() + slot.x;
-			int y = acces.raccourcis$getTopPos() + slot.y;
-			g.fill(x, y, x + 16, y + 16, 0x30E0564F);
-			cadenas(g, x + 10, y);
+	private static boolean concernee(AbstractContainerScreen<?> ecran, Slot slot) {
+		return ECRANS.contains(ecran) && slot.container instanceof Inventory && slot.getContainerSlot() < 36
+				&& TriConfig.verrouillee(slot.getContainerSlot());
+	}
+
+	/** Appelé avant le dessin de l'objet d'une case : un léger fond rouge, derrière l'objet. */
+	public static void fond(AbstractContainerScreen<?> ecran, GuiGraphicsExtractor g, Slot slot) {
+		if (concernee(ecran, slot)) {
+			g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x40E0564F);
 		}
 	}
 
-	/** Petit cadenas de 6 × 7 pixels en haut à droite de la case. */
+	/** Appelé après l'objet, avant la quantité : le cadenas en bas à gauche de la case. */
+	public static void cadenas(AbstractContainerScreen<?> ecran, GuiGraphicsExtractor g, Slot slot) {
+		if (concernee(ecran, slot)) {
+			cadenas(g, slot.x, slot.y + 10);
+		}
+	}
+
+	/** Petit cadenas de 5 × 6 pixels (avec son contour), placé en bas à gauche de la case. */
 	private static void cadenas(GuiGraphicsExtractor g, int x, int y) {
 		int anse = 0xFFD8DCE3;
 		int corps = 0xFFF2C94C;
 		int ombre = 0xFF3A2E10;
-		g.fill(x + 1, y, x + 5, y + 1, anse);
-		g.fill(x + 1, y + 1, x + 2, y + 3, anse);
-		g.fill(x + 4, y + 1, x + 5, y + 3, anse);
-		g.fill(x - 1, y + 2, x + 7, y + 8, ombre);
-		g.fill(x, y + 3, x + 6, y + 7, corps);
-		g.fill(x + 2, y + 4, x + 4, y + 6, ombre);
+		g.fill(x + 1, y, x + 4, y + 1, anse);
+		g.fill(x + 1, y + 1, x + 2, y + 2, anse);
+		g.fill(x + 3, y + 1, x + 4, y + 2, anse);
+		g.fill(x, y + 2, x + 5, y + 6, ombre);
+		g.fill(x + 1, y + 3, x + 4, y + 5, corps);
+		g.fill(x + 2, y + 4, x + 3, y + 5, ombre);
 	}
 }
