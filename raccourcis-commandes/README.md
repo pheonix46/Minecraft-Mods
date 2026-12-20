@@ -4,12 +4,14 @@ Mod **Fabric** côté client pour **Minecraft Java 26.3** : une barre de boutons
 
 ## Fonctionnement
 
-- Chaque bouton affiche l'icône d'un bloc ou d'un objet du jeu ; au survol, son nom et sa commande.
+- La barre est présentée dans un cadre sombre aux coins arrondis ; chaque bouton affiche l'icône d'un bloc ou d'un objet du jeu et, au survol, son nom et sa commande.
 - Un texte qui commence par `/` est envoyé comme **commande** (`/craft`, `/hiver`…), tout autre texte comme **message de chat** (« GG! »).
-- Le bouton **⚙** au bout de la barre ouvre l'écran **Commandes de l'inventaire**, en jeu :
+- Quand un raccourci de commande ouvre un menu (`/craft`, `/anvil`…), un bouton **← Inventaire** apparaît au-dessus : un clic ferme le menu et rouvre directement l'inventaire, sans passer par Échap puis la touche d'inventaire.
+- Le bouton **✎** au bout de la barre ouvre l'écran **Commandes de l'inventaire**, en jeu :
   - ↑ ↓ pour réordonner, ✔ / ✘ pour afficher ou masquer, ✕ pour supprimer ;
   - nom, commande ou message, et icône (identifiant d'objet, par exemple `minecraft:anvil`, avec aperçu ; **Tab** complète l'identifiant) ;
-  - **Ajouter** (24 commandes maximum), **Réinitialiser**, **Annuler**, **Terminé**.
+  - **Ajouter** (24 commandes maximum), **Réinitialiser**, **Annuler**, **Terminé** ;
+  - en haut à gauche, la **vitesse du tri** (voir plus bas).
 - La liste est enregistrée dans `config/raccourcis.json`.
 - Avec **Mod Menu**, le même écran s'ouvre depuis le bouton « Config » du mod.
 
@@ -17,14 +19,23 @@ Commandes de départ : Établi `/craft`, Enclume `/anvil`, Tailleur de pierre `/
 
 ## Tri de l'inventaire et des coffres
 
-- **Inventaire** : bouton **⇅** dans la barre, juste avant le ⚙. Trie les 27 cases principales (la barre d'action et l'armure ne bougent pas).
+- **Inventaire** : bouton **⇅** dans la barre, juste avant le ✎. Trie les 27 cases principales (la barre d'action et l'armure ne bougent pas).
 - **Coffres** : bouton **⇅** à droite du coffre, pour les coffres (simples et doubles), coffres piégés, tonneaux, boîtes de Shulker et coffres de l'Ender **ouverts par clic droit sur le bloc**. Pas dans les menus de plugins ni avec `/ec`.
 - Le tri regroupe les piles incomplètes d'un même objet, puis range tout dans l'ordre, cases vides à la fin.
 - Pendant le tri le bouton devient **■** : cliquez pour arrêter.
 
 ### Prudence (anticheat)
 
-- Uniquement des clics normaux, un toutes les 3 ticks par défaut (environ 7 par seconde).
+- Uniquement des clics normaux, à la vitesse choisie dans l'écran ✎ (bouton « Tri : … ») :
+
+| Vitesse | Clics par seconde |
+|---|---|
+| Très lente | 2,5 |
+| Lente | 4 |
+| Normale (par défaut) | 6,7 |
+| Rapide | 10 |
+| Très rapide | 20 (risqué face à un anticheat) |
+
 - Avant chaque clic, le mod vérifie que le contenu correspond exactement à ce qui était prévu ; à la moindre différence (correction du serveur, objet ajouté, coffre fermé), il s'arrête. Rien n'est perdu.
 - Refusé en mode créatif ou spectateur, avec un objet sur le curseur, si un sac (bundle) est dans la zone, ou au-delà de 400 clics.
 - Réglages dans `config/raccourcis-tri.json` :
@@ -36,17 +47,18 @@ Commandes de départ : Établi `/craft`, Enclume `/anvil`, Tailleur de pierre `/
 }
 ```
 
-Augmentez `ticksEntreClics` (5 ou plus) pour aller plus lentement, ou mettez `"active": false` pour retirer les boutons de tri. Testez d'abord sur un coffre sans importance.
+`ticksEntreClics` est le nombre de ticks entre deux clics (le bouton de vitesse le modifie) ; vous pouvez aussi l'éditer à la main, ou mettez `"active": false` pour retirer les boutons de tri. Testez d'abord sur un coffre sans importance.
 
 ## Installation
 
 1. Il faut **Fabric Loader 0.20.1+** et **Fabric API** pour 26.3.
-2. Copiez [`telechargement/raccourcis-commandes-1.1.0.jar`](telechargement/raccourcis-commandes-1.1.0.jar) dans le dossier `mods` de votre profil.
+2. Copiez [`telechargement/raccourcis-commandes-1.2.0.jar`](telechargement/raccourcis-commandes-1.2.0.jar) dans le dossier `mods` de votre profil.
 
 Le mod ne fait rien qu'on ne puisse taper soi-même dans le chat, mais vérifiez que le serveur autorise les mods clients.
 
 ## Versions
 
+- **1.2.0** : nouveau style (cadre et boutons modernes), bouton « ← Inventaire » après un raccourci, réglage de la vitesse du tri en jeu.
 - **1.1.0** : tri prudent de l'inventaire et des coffres.
 - **1.0.0** : barre de raccourcis configurable en jeu.
 

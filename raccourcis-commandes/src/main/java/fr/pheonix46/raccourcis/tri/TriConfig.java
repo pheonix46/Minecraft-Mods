@@ -37,6 +37,39 @@ public final class TriConfig {
 		return Math.max(1, Math.min(40, donnees.ticksEntreClics));
 	}
 
+	/** Vitesses proposées en jeu, de la plus prudente à la plus rapide (ticks entre deux clics). */
+	private static final int[] VITESSES = {8, 5, 3, 2, 1};
+	private static final String[] NOMS = {"Très lente", "Lente", "Normale", "Rapide", "Très rapide"};
+
+	public static String nomVitesse(int ticks) {
+		for (int i = 0; i < VITESSES.length; i++) {
+			if (VITESSES[i] == ticks) {
+				return NOMS[i];
+			}
+		}
+		return ticks + " ticks";
+	}
+
+	/** Clics par seconde, par exemple « 6,7 ». */
+	public static String clicsParSeconde(int ticks) {
+		return String.format(java.util.Locale.FRANCE, "%.1f", 20.0 / Math.max(1, ticks)).replace(",0", "");
+	}
+
+	/** Vitesse suivante dans le cycle Très lente → … → Très rapide → Très lente. */
+	public static int vitesseSuivante(int ticks) {
+		for (int i = 0; i < VITESSES.length; i++) {
+			if (VITESSES[i] < ticks) {
+				return VITESSES[i];
+			}
+		}
+		return VITESSES[0];
+	}
+
+	public static void definirTicksEntreClics(int ticks) {
+		donnees.ticksEntreClics = Math.max(1, Math.min(40, ticks));
+		sauvegarder();
+	}
+
 	public static void charger() {
 		if (Files.exists(FICHIER)) {
 			try (Reader lecteur = Files.newBufferedReader(FICHIER, StandardCharsets.UTF_8)) {
@@ -49,6 +82,10 @@ public final class TriConfig {
 				RaccourcisClient.LOGGER.error("Impossible de lire {}, réglages du tri par défaut", FICHIER, e);
 			}
 		}
+		sauvegarder();
+	}
+
+	public static void sauvegarder() {
 		try {
 			Files.createDirectories(FICHIER.getParent());
 			try (Writer ecrivain = Files.newBufferedWriter(FICHIER, StandardCharsets.UTF_8)) {

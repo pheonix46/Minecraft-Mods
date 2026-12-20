@@ -2,12 +2,14 @@ package fr.pheonix46.raccourcis.gui;
 
 import fr.pheonix46.raccourcis.Raccourci;
 import fr.pheonix46.raccourcis.RaccourcisConfig;
+import fr.pheonix46.raccourcis.tri.TriConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -41,6 +43,9 @@ public class EcranConfiguration extends Screen {
 	private final List<Raccourci> raccourcisIcones = new ArrayList<>();
 
 	private int defilement;
+	private int ticksTri = TriConfig.ticksEntreClics();
+	private int xVitesse;
+	private int largVitesse;
 	private int x0;
 	private int largeur;
 	private int colNom;
@@ -86,6 +91,18 @@ public class EcranConfiguration extends Screen {
 		colIcone = colCommande + largCommande + 4;
 		colId = colIcone + 16 + 4;
 		int colSupprimer = colId + largId + 6;
+
+		// Vitesse du tri, en haut à gauche (en haut à droite, les notifications du jeu la cacheraient).
+		largVitesse = Math.min(150, Math.max(100, largeur / 4));
+		xVitesse = x0;
+		Button vitesse = addRenderableWidget(Button.builder(libelleVitesse(), b -> {
+					ticksTri = TriConfig.vitesseSuivante(ticksTri);
+					b.setMessage(libelleVitesse());
+					b.setTooltip(infoVitesse());
+				})
+				.bounds(xVitesse, 6, largVitesse, 20)
+				.tooltip(infoVitesse())
+				.build());
 
 		bornerDefilement();
 		int visibles = lignesVisibles();
@@ -185,8 +202,22 @@ public class EcranConfiguration extends Screen {
 		addRenderableWidget(Button.builder(Component.literal("Terminé"), b -> {
 			travail.removeIf(r -> r.nom.isBlank() && r.commande.isBlank());
 			RaccourcisConfig.remplacer(travail);
+			TriConfig.definirTicksEntreClics(ticksTri);
 			this.minecraft.gui.setScreen(parent);
 		}).bounds(x0 + largeur - largBouton, yBas, largBouton, 20).build());
+	}
+
+	private Component libelleVitesse() {
+		return Component.literal("Tri : " + TriConfig.nomVitesse(ticksTri));
+	}
+
+	private Tooltip infoVitesse() {
+		Component texte = Component.literal("Vitesse du tri : " + TriConfig.clicsParSeconde(ticksTri)
+				+ " clics par seconde (" + ticksTri + (ticksTri > 1 ? " ticks" : " tick") + " entre deux clics).\n")
+				.append(ticksTri <= 1
+						? Component.literal("Très rapide : risque d'être signalé par l'anticheat.").withStyle(ChatFormatting.RED)
+						: Component.literal("Plus lent = plus sûr face à l'anticheat. Cliquer pour changer.").withStyle(ChatFormatting.GRAY));
+		return Tooltip.create(texte);
 	}
 
 	private void deplacer(int index, int sens) {
@@ -284,7 +315,13 @@ public class EcranConfiguration extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-		graphics.centeredText(this.font, this.title, this.width / 2, 10, BLANC);
+		// Le titre se décale à droite du bouton de vitesse s'il le chevaucherait.
+		int largTitre = this.font.width(this.title);
+		if (this.width / 2 - largTitre / 2 - 6 < xVitesse + largVitesse) {
+			graphics.text(this.font, this.title, xVitesse + largVitesse + 8, 12, BLANC);
+		} else {
+			graphics.centeredText(this.font, this.title, this.width / 2, 12, BLANC);
+		}
 		entete(graphics, "Nom", colNom, largNom);
 		entete(graphics, "Commande (/...) ou message", colCommande, largCommande + 20);
 		entete(graphics, "Icône (objet du jeu)", colId, colIdLargeur);
