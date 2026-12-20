@@ -1,5 +1,6 @@
 package fr.raccourcis.scoreboard;
 
+import fr.raccourcis.Langue;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -105,11 +106,11 @@ public final class ScoreboardModerne {
 	/** Exemple affiché dans l'écran de placement quand le serveur n'envoie aucun tableau (en solo, par exemple). */
 	public static Contenu exemple() {
 		List<Component> noms = List.of(
-				Component.literal("Argent : ").append(Component.literal("1 250 $").withStyle(s -> s.withColor(0xF2C94C))),
-				Component.literal("Grade : ").append(Component.literal("Membre").withStyle(s -> s.withColor(0x7BD88F))),
-				Component.literal("Joueurs : 42"),
+				Component.literal(Langue.t("Argent : ", "Money: ")).append(Component.literal("1 250 $").withStyle(s -> s.withColor(0xF2C94C))),
+				Component.literal(Langue.t("Grade : ", "Rank: ")).append(Component.literal(Langue.t("Membre", "Member")).withStyle(s -> s.withColor(0x7BD88F))),
+				Component.literal(Langue.t("Joueurs : 42", "Players: 42")),
 				Component.literal(""),
-				Component.literal("(aperçu)").withStyle(s -> s.withColor(0x8A919C)));
+				Component.literal(Langue.t("(aperçu)", "(preview)")).withStyle(s -> s.withColor(0x8A919C)));
 		List<Component> scores = new ArrayList<>();
 		for (int i = 0; i < noms.size(); i++) {
 			scores.add(Component.literal(String.valueOf(noms.size() - i)).withStyle(s -> s.withColor(0xFF5555)));

@@ -1,5 +1,6 @@
 package fr.raccourcis.entites;
 
+import fr.raccourcis.Langue;
 import com.mojang.blaze3d.platform.InputConstants;
 import fr.raccourcis.entites.EntitesConfig.Regle;
 import fr.raccourcis.scoreboard.ScoreboardModerne.Cadre;
@@ -45,7 +46,6 @@ public final class CompteurEntites {
 	private static final int LARGEUR_NOM_MAX = 130;
 	private static final int TICKS_ENTRE_COMPTAGES = 10;
 	private static final int BORD_ECRAN = 4;
-	private static final String TITRE = "Entités";
 
 	/** Une ligne du panneau : une sorte d'entité et son nombre. */
 	public record Ligne(EntityType<?> type, String id, String nom, int nombre, Regle regle) {
@@ -59,8 +59,18 @@ public final class CompteurEntites {
 	private CompteurEntites() {
 	}
 
+	private static KeyMapping.Category categorie;
+
+	/** Catégorie « Raccourcis de commandes » dans Options → Commandes, partagée par les touches du mod. */
+	public static KeyMapping.Category categorie() {
+		if (categorie == null) {
+			categorie = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("raccourcis", "raccourcis"));
+		}
+		return categorie;
+	}
+
 	public static void enregistrer() {
-		KeyMapping.Category categorie = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("raccourcis", "raccourcis"));
+		KeyMapping.Category categorie = categorie();
 		touche = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.raccourcis.compteur",
 				InputConstants.Type.KEYBOARD, InputConstants.KEY_J, categorie));
 		ClientTickEvents.END_CLIENT_TICK.register(CompteurEntites::tick);
@@ -73,7 +83,7 @@ public final class CompteurEntites {
 			EntitesConfig.basculerAffichage();
 			if (minecraft.player != null) {
 				minecraft.player.sendOverlayMessage(Component.literal(EntitesConfig.affiche()
-						? "Compteur d'entités affiché" : "Compteur d'entités masqué"));
+						? Langue.t(Langue.t("Compteur d'entités affiché", "Entity counter shown"), "Entity counter shown") : Langue.t(Langue.t("Compteur d'entités masqué", "Entity counter hidden"), "Entity counter hidden")));
 			}
 			ticks = TICKS_ENTRE_COMPTAGES;
 		}
@@ -227,15 +237,15 @@ public final class CompteurEntites {
 			total += l.nombre();
 		}
 		String totalTexte = String.valueOf(total);
-		int largeur = police.width(TITRE) + 12 + police.width(totalTexte);
+		int largeur = police.width(Langue.t("Entités", "Entities")) + 12 + police.width(totalTexte);
 		List<String> noms = new ArrayList<>();
 		for (Ligne l : visibles) {
 			String nom = couper(police, l.nom(), LARGEUR_NOM_MAX);
 			noms.add(nom);
 			largeur = Math.max(largeur, 11 + police.width(nom) + 10 + police.width(String.valueOf(l.nombre())));
 		}
-		String reste = cachees > 0 ? "+ " + cachees + " autre" + (cachees > 1 ? "s" : "") : null;
-		String vide = toutes.isEmpty() ? (EntitesConfig.portee() == 0 ? "Aucune entité" : "Aucune entité à " + EntitesConfig.portee() + " blocs") : null;
+		String reste = cachees > 0 ? Langue.t(Langue.t("+ ", "+ "), Langue.t("+ ", "+ ")) + cachees + Langue.t(Langue.t(" autre", " other"), " other") + (cachees > 1 ? "s" : "") : null;
+		String vide = toutes.isEmpty() ? (EntitesConfig.portee() == 0 ? Langue.t(Langue.t("Aucune entité", "No entities"), "No entities") : Langue.t(Langue.t("Aucune entité à ", "No entities within "), "No entities within ") + EntitesConfig.portee() + Langue.t(Langue.t(" blocs", " blocks"), " blocks")) : null;
 		if (reste != null) {
 			largeur = Math.max(largeur, police.width(reste));
 		}
@@ -275,7 +285,7 @@ public final class CompteurEntites {
 		g.fill(3, 1, w - 3, 2, ACCENT);
 
 		int ty = MARGE;
-		g.text(police, TITRE, MARGE, ty, ACCENT);
+		g.text(police, Langue.t("Entités", "Entities"), MARGE, ty, ACCENT);
 		g.text(police, p.total(), w - MARGE - police.width(p.total()), ty, 0xFFFFFFFF);
 		ty += 11;
 		g.fill(MARGE, ty, w - MARGE, ty + 1, 0x30FFFFFF);

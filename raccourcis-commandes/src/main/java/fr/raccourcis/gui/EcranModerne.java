@@ -1,5 +1,6 @@
 package fr.raccourcis.gui;
 
+import fr.raccourcis.Langue;
 import fr.raccourcis.entites.EcranEntites;
 import fr.raccourcis.scoreboard.EcranScoreboard;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -19,12 +20,19 @@ public abstract class EcranModerne extends Screen {
 	private static final int HAUTEUR_ENTETE = 30;
 
 	public enum Onglet {
-		RACCOURCIS("Raccourcis"), BARRE("Barre et tri"), ENTITES("Entités"), SCOREBOARD("Scoreboard");
+		RACCOURCIS("Raccourcis", "Shortcuts"), BARRE("Barre et tri", "Bar & sorting"), ENTITES("Entités", "Entities"),
+		SCOREBOARD("Scoreboard", "Scoreboard");
 
-		public final String nom;
+		private final String nomFr;
+		private final String nomEn;
 
-		Onglet(String nom) {
-			this.nom = nom;
+		Onglet(String fr, String en) {
+			this.nomFr = fr;
+			this.nomEn = en;
+		}
+
+		public String nom() {
+			return Langue.t(nomFr, nomEn);
 		}
 	}
 
@@ -35,7 +43,7 @@ public abstract class EcranModerne extends Screen {
 	private final Onglet onglet;
 
 	protected EcranModerne(Onglet onglet, Screen parent) {
-		super(Component.literal(onglet.nom));
+		super(Component.literal(onglet.nom()));
 		this.onglet = onglet;
 		this.parent = parent;
 		dernier = onglet;
@@ -61,13 +69,13 @@ public abstract class EcranModerne extends Screen {
 		int[] largeurs = new int[onglets.length];
 		int total = -4;
 		for (int i = 0; i < onglets.length; i++) {
-			largeurs[i] = Math.max(70, this.font.width(onglets[i].nom) + 20);
+			largeurs[i] = Math.max(70, this.font.width(onglets[i].nom()) + 20);
 			total += largeurs[i] + 4;
 		}
 		int x = (this.width - total) / 2;
 		for (int i = 0; i < onglets.length; i++) {
 			Onglet o = onglets[i];
-			BoutonModerne b = BoutonModerne.texte(Component.literal(o.nom), largeurs[i], btn -> {
+			BoutonModerne b = BoutonModerne.texte(Component.literal(o.nom()), largeurs[i], btn -> {
 				if (o != onglet) {
 					enregistrer();
 					this.minecraft.gui.setScreen(creer(o, parent));
@@ -91,7 +99,7 @@ public abstract class EcranModerne extends Screen {
 
 	/** Bouton « Terminé » : enregistre et revient à l'écran d'origine. */
 	protected BoutonModerne boutonTermine(int x, int y, int largeur) {
-		BoutonModerne b = BoutonModerne.texte(Component.literal("Terminé"), largeur, btn -> onClose());
+		BoutonModerne b = BoutonModerne.texte(Component.literal(Langue.t("Terminé", "Done")), largeur, btn -> onClose());
 		b.setX(x);
 		b.setY(y);
 		return addRenderableWidget(b);
@@ -126,7 +134,7 @@ public abstract class EcranModerne extends Screen {
 		g.fill(0, HAUTEUR_ENTETE, this.width, HAUTEUR_ENTETE + 1, 0xFF2C313C);
 		g.fill(0, HAUTEUR_ENTETE - 1, this.width, HAUTEUR_ENTETE, 0x406CB6FF);
 		if (this.width >= 520) {
-			g.text(this.font, "⚙ Réglages", 8, 11, ACCENT);
+			g.text(this.font, Langue.t("⚙ Réglages", "⚙ Settings"), 8, 11, ACCENT);
 		}
 	}
 

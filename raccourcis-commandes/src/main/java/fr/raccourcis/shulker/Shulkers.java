@@ -69,10 +69,15 @@ public final class Shulkers {
 	}
 
 	public static Resume resume(ItemStack pile) {
+		return resume(cases(pile));
+	}
+
+	/** Résumé d'une liste de cases (cases vides comprises) : boîte de Shulker, coffre de l'Ender… */
+	public static Resume resume(java.util.List<ItemStack> lesCases) {
 		Map<Item, Integer> totaux = new HashMap<>();
 		int[] occupees = {0};
 		double[] remplissage = {0};
-		contenu(pile).nonEmptyItemCopyStream().forEach(s -> {
+		lesCases.stream().filter(s -> !s.isEmpty()).forEach(s -> {
 			totaux.merge(s.getItem(), s.getCount(), Integer::sum);
 			occupees[0]++;
 			remplissage[0] += (double) s.getCount() / Math.max(1, s.getMaxStackSize());
@@ -86,7 +91,7 @@ public final class Shulkers {
 				meilleur = e.getValue();
 			}
 		}
-		int cases = cases(pile).size();
+		int cases = Math.max(1, lesCases.size());
 		return new Resume(principal, totaux.size(), occupees[0], Math.max(0, meilleur), Math.min(1, remplissage[0] / cases), cases);
 	}
 

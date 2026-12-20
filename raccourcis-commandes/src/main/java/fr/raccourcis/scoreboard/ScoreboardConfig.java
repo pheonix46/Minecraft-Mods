@@ -1,5 +1,6 @@
 package fr.raccourcis.scoreboard;
 
+import fr.raccourcis.Langue;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import fr.raccourcis.RaccourcisClient;
@@ -17,23 +18,35 @@ public final class ScoreboardConfig {
 	private static final Path FICHIER = FabricLoader.getInstance().getConfigDir().resolve("raccourcis-scoreboard.json");
 
 	public enum Style {
-		MODERNE("Moderne"), ORIGINE("D'origine"), MASQUE("Masqué");
+		MODERNE("Moderne", "Modern"), ORIGINE("D'origine", "Vanilla"), MASQUE("Masqué", "Hidden");
 
-		public final String nom;
+		private final String nomFr;
+		private final String nomEn;
 
-		Style(String nom) {
-			this.nom = nom;
+		Style(String fr, String en) {
+			this.nomFr = fr;
+			this.nomEn = en;
+		}
+
+		public String nom() {
+			return Langue.t(nomFr, nomEn);
 		}
 	}
 
 	public enum Fond {
-		LEGER("Léger", 0x70), MOYEN("Moyen", 0xB0), FORT("Fort", 0xE0);
+		LEGER("Léger", "Light", 0x70), MOYEN("Moyen", "Medium", 0xB0), FORT("Fort", "Strong", 0xE0);
 
-		public final String nom;
+		private final String nomFr;
+		private final String nomEn;
 		public final int alpha;
 
-		Fond(String nom, int alpha) {
-			this.nom = nom;
+		public String nom() {
+			return Langue.t(nomFr, nomEn);
+		}
+
+		Fond(String fr, String en, int alpha) {
+			this.nomFr = fr;
+			this.nomEn = en;
 			this.alpha = alpha;
 		}
 	}

@@ -1,5 +1,6 @@
 package fr.raccourcis.entites;
 
+import fr.raccourcis.Langue;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import fr.raccourcis.RaccourcisClient;
@@ -33,12 +34,18 @@ public final class EntitesConfig {
 
 	/** Pour une entité : « Auto » (affichée si présente), « Toujours » (épinglée en haut) ou « Jamais ». */
 	public enum Regle {
-		AUTO("Auto"), TOUJOURS("Toujours"), JAMAIS("Jamais");
+		AUTO("Auto", "Auto"), TOUJOURS("Toujours", "Always"), JAMAIS("Jamais", "Never");
 
-		public final String nom;
+		private final String nomFr;
+		private final String nomEn;
 
-		Regle(String nom) {
-			this.nom = nom;
+		Regle(String fr, String en) {
+			this.nomFr = fr;
+			this.nomEn = en;
+		}
+
+		public String nom() {
+			return Langue.t(nomFr, nomEn);
 		}
 	}
 
@@ -46,6 +53,7 @@ public final class EntitesConfig {
 	public static final int[] LIGNES = {5, 8, 12, 20, 0};
 	public static final float[] TAILLES = {0.75f, 1.0f, 1.25f};
 	private static final String[] NOMS_TAILLES = {"Petite", "Normale", "Grande"};
+	private static final String[] NOMS_TAILLES_EN = {"Small", "Normal", "Large"};
 
 	private static final class Donnees {
 		boolean affiche = true;
@@ -116,11 +124,15 @@ public final class EntitesConfig {
 	public static String nomPosition() {
 		float x = x();
 		float y = y();
-		String v = y < 0.2f ? "haut" : y > 0.8f ? "bas" : "milieu";
-		String h = x < 0.2f ? "gauche" : x > 0.8f ? "droite" : "centre";
-		if (v.equals("milieu") && h.equals("centre")) {
-			return "Centre";
+		boolean milieuV = y >= 0.2f && y <= 0.8f;
+		boolean milieuH = x >= 0.2f && x <= 0.8f;
+		if (milieuV && milieuH) {
+			return Langue.t("Centre", "Center");
 		}
+		String v = y < 0.2f ? Langue.t("haut", "top") : y > 0.8f ? Langue.t("bas", "bottom")
+				: Langue.t("milieu", "middle");
+		String h = x < 0.2f ? Langue.t("gauche", "left") : x > 0.8f ? Langue.t("droite", "right")
+				: Langue.t("centre", "center");
 		return Character.toUpperCase(v.charAt(0)) + v.substring(1) + " " + h;
 	}
 
@@ -129,7 +141,7 @@ public final class EntitesConfig {
 	}
 
 	public static String nomPortee() {
-		return portee() == 0 ? "Tout le chargé" : portee() + " blocs";
+		return portee() == 0 ? Langue.t("Tout le chargé", "All loaded") : portee() + Langue.t(" blocs", " blocks");
 	}
 
 	public static void porteeSuivante() {
@@ -151,7 +163,7 @@ public final class EntitesConfig {
 	}
 
 	public static String nomLignes() {
-		return lignesMax() == 0 ? "Toutes" : String.valueOf(lignesMax());
+		return lignesMax() == 0 ? Langue.t("Toutes", "All") : String.valueOf(lignesMax());
 	}
 
 	public static void lignesSuivantes() {
@@ -166,7 +178,7 @@ public final class EntitesConfig {
 	public static String nomTaille() {
 		for (int i = 0; i < TAILLES.length; i++) {
 			if (Math.abs(TAILLES[i] - taille()) < 0.01f) {
-				return NOMS_TAILLES[i];
+				return Langue.t(NOMS_TAILLES[i], NOMS_TAILLES_EN[i]);
 			}
 		}
 		return Math.round(taille() * 100) + " %";

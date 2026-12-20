@@ -1,4 +1,6 @@
 {
   "key.raccourcis.compteur": "Compteur d'entités (afficher/masquer)",
-  "key.category.raccourcis.raccourcis": "Raccourcis de commandes"
+  "key.category.raccourcis.raccourcis": "Raccourcis de commandes",
+  "key.raccourcis.verrou": "Verrouiller une case (survol dans l'inventaire)",
+  "modmenu.descriptionTranslation.raccourcis": "Une barre de boutons au-dessus de l'inventaire pour lancer vos commandes de serveur en un clic, un tri prudent des coffres et de l'inventaire, le dépôt rapide, la recherche dans les coffres, des cases verrouillées, l'aperçu des Shulker et du coffre de l'Ender, un compteur d'entités et un scoreboard à placer librement."
 }

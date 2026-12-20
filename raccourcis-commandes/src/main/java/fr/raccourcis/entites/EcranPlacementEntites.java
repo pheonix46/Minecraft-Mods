@@ -1,5 +1,6 @@
 package fr.raccourcis.entites;
 
+import fr.raccourcis.Langue;
 import com.mojang.blaze3d.platform.InputConstants;
 import fr.raccourcis.gui.BoutonModerne;
 import fr.raccourcis.scoreboard.ScoreboardModerne.Cadre;
@@ -26,15 +27,15 @@ public class EcranPlacementEntites extends Screen {
 	private boolean guideH;
 
 	public EcranPlacementEntites(Screen parent) {
-		super(Component.literal("Placer le compteur d'entités"));
+		super(Component.literal(Langue.t("Placer le compteur d'entités", "Place the entity counter")));
 		this.parent = parent;
 	}
 
 	@Override
 	protected void init() {
-		BoutonModerne origine = BoutonModerne.texte(Component.literal("Position d'origine"), 0, b -> EntitesConfig.positionParDefaut());
-		origine.setTooltip(Tooltip.create(Component.literal("Remettre le compteur en haut à gauche, à sa taille normale.")));
-		BoutonModerne termine = BoutonModerne.texte(Component.literal("Terminé"), 70, b -> onClose());
+		BoutonModerne origine = BoutonModerne.texte(Component.literal(Langue.t("Position d'origine", "Default position")), 0, b -> EntitesConfig.positionParDefaut());
+		origine.setTooltip(Tooltip.create(Component.literal(Langue.t("Remettre le compteur en haut à gauche, à sa taille normale.", "Put the counter back at the top left, at its normal size."))));
+		BoutonModerne termine = BoutonModerne.texte(Component.literal(Langue.t("Terminé", "Done")), 70, b -> onClose());
 		int total = origine.getWidth() + 4 + termine.getWidth();
 		int x = (this.width - total) / 2;
 		origine.setX(x);
@@ -151,10 +152,10 @@ public class EcranPlacementEntites extends Screen {
 		Cadre cadre = CompteurEntites.cadre(this.width, this.height, p);
 		CompteurEntites.dessinerPanneau(g, p, cadre, glisse || cadre.contient(mouseX, mouseY));
 
-		String aide = "Glissez le compteur pour le placer · Molette sur le compteur : taille ("
+		String aide = Langue.t("Glissez le compteur pour le placer · Molette sur le compteur : taille (", "Drag the counter to place it · Scroll on the counter: size (")
 				+ Math.round(EntitesConfig.taille() * 100) + " %)";
 		if (!EntitesConfig.affiche()) {
-			aide = "Compteur masqué en jeu (touche J) · " + aide;
+			aide = Langue.t("Compteur masqué en jeu (touche J) · ", "Counter hidden in game (J key) · ") + aide;
 		}
 		int largeur = this.font.width(aide) + 12;
 		int x = (this.width - largeur) / 2;

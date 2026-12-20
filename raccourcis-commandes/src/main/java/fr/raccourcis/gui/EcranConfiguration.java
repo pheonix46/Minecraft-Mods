@@ -1,5 +1,6 @@
 package fr.raccourcis.gui;
 
+import fr.raccourcis.Langue;
 import fr.raccourcis.Raccourci;
 import fr.raccourcis.RaccourcisConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -99,27 +100,27 @@ public class EcranConfiguration extends EcranModerne {
 			Raccourci r = travail.get(index);
 			int y = HAUT_LISTE + ligne * HAUTEUR_LIGNE;
 
-			bouton("↑", x0, y, 16, "Monter", () -> deplacer(index, -1)).active = index > 0;
-			bouton("↓", x0 + 17, y, 16, "Descendre", () -> deplacer(index, 1)).active = index < travail.size() - 1;
+			bouton("↑", x0, y, 16, Langue.t("Monter", "Move up"), () -> deplacer(index, -1)).active = index > 0;
+			bouton("↓", x0 + 17, y, 16, Langue.t("Descendre", "Move down"), () -> deplacer(index, 1)).active = index < travail.size() - 1;
 			BoutonModerne actif = bouton(r.actif ? "✔" : "✘", x0 + 34, y, 16,
-					r.actif ? "Affiché dans l'inventaire (cliquer pour masquer)" : "Masqué (cliquer pour afficher)", () -> {
+					r.actif ? Langue.t("Affiché dans l'inventaire (cliquer pour masquer)", "Shown in the inventory (click to hide)") : Langue.t("Masqué (cliquer pour afficher)", "Hidden (click to show)"), () -> {
 						r.actif = !r.actif;
 						rebuildWidgets();
 					});
 			actif.setAlerte(!r.actif);
 
-			ChampModerne nom = new ChampModerne(colNom, y, largNom, 20, Component.literal("Nom"));
+			ChampModerne nom = new ChampModerne(colNom, y, largNom, 20, Component.literal(Langue.t("Nom", "Name")));
 			nom.setMaxLength(64);
 			nom.setValue(r.nom);
 			nom.moveCursorToStart(false);
 			nom.setResponder(valeur -> r.nom = valeur);
 			addRenderableWidget(nom);
 
-			ChampModerne commande = new ChampModerne(colCommande, y, largCommande, 20, Component.literal("Commande"));
+			ChampModerne commande = new ChampModerne(colCommande, y, largCommande, 20, Component.literal(Langue.t("Commande", "Command")));
 			commande.setMaxLength(256);
 			commande.setValue(r.commande);
 			commande.moveCursorToStart(false);
-			commande.setHint(Component.literal("/commande ou message"));
+			commande.setHint(Component.literal(Langue.t("/commande ou message", "/command or message")));
 			commande.setResponder(valeur -> r.commande = valeur);
 			addRenderableWidget(commande);
 
@@ -137,7 +138,7 @@ public class EcranConfiguration extends EcranModerne {
 			});
 			addRenderableWidget(id);
 
-			bouton("✕", colSupprimer, y, 20, "Supprimer", () -> {
+			bouton("✕", colSupprimer, y, 20, Langue.t("Supprimer", "Delete"), () -> {
 				travail.remove(index);
 				rebuildWidgets();
 			});
@@ -146,13 +147,13 @@ public class EcranConfiguration extends EcranModerne {
 		// Rangée du bas : la largeur des boutons s'adapte à la fenêtre pour que rien ne se chevauche.
 		int yBas = this.height - 30;
 		int largBouton = Math.max(40, Math.min(90, (largeur - 2 * 20 - 5 * 4) / 4));
-		bouton("+ Ajouter", x0, yBas, largBouton, null, () -> {
-			travail.add(new Raccourci("Nouvelle commande", "/", "minecraft:paper", true));
+		bouton(Langue.t("+ Ajouter", "+ Add"), x0, yBas, largBouton, null, () -> {
+			travail.add(new Raccourci(Langue.t("Nouvelle commande", "New command"), "/", "minecraft:paper", true));
 			defilement = travail.size();
 			rebuildWidgets();
 		}).active = travail.size() < RaccourcisConfig.MAXIMUM;
-		bouton("Réinitialiser", x0 + largBouton + 4, yBas, largBouton,
-				"Revenir à la liste de départ (enregistré en quittant l'onglet)", () -> {
+		bouton(Langue.t("Réinitialiser", "Reset"), x0 + largBouton + 4, yBas, largBouton,
+				Langue.t("Revenir à la liste de départ (enregistré en quittant l'onglet)", "Back to the default list (saved when leaving the tab)"), () -> {
 					travail.clear();
 					travail.addAll(RaccourcisConfig.parDefaut());
 					defilement = 0;
@@ -160,16 +161,16 @@ public class EcranConfiguration extends EcranModerne {
 				});
 
 		int xPages = x0 + 2 * largBouton + 8;
-		bouton("↑", xPages, yBas, 20, "Page précédente", () -> {
+		bouton("↑", xPages, yBas, 20, Langue.t("Page précédente", "Previous page"), () -> {
 			defilement -= lignesVisibles();
 			rebuildWidgets();
 		}).active = defilement > 0;
-		bouton("↓", xPages + 22, yBas, 20, "Page suivante", () -> {
+		bouton("↓", xPages + 22, yBas, 20, Langue.t("Page suivante", "Next page"), () -> {
 			defilement += lignesVisibles();
 			rebuildWidgets();
 		}).active = defilement + lignesVisibles() < travail.size();
 
-		bouton("Annuler", x0 + largeur - 2 * largBouton - 4, yBas, largBouton, "Oublier les changements de cet onglet",
+		bouton(Langue.t("Annuler", "Cancel"), x0 + largeur - 2 * largBouton - 4, yBas, largBouton, Langue.t("Oublier les changements de cet onglet", "Discard the changes in this tab"),
 				this::quitterSansEnregistrer);
 		boutonTermine(x0 + largeur - largBouton, yBas, largBouton);
 	}
@@ -248,7 +249,7 @@ public class EcranConfiguration extends EcranModerne {
 	/** Champ d'identifiant d'objet : Tab y complète l'identifiant proposé en gris. */
 	private class ChampIcone extends ChampModerne {
 		ChampIcone(int x, int y, int largeur) {
-			super(x, y, largeur, 20, Component.literal("Icône"));
+			super(x, y, largeur, 20, Component.literal(Langue.t("Icône", "Icon")));
 		}
 
 		@Override
@@ -280,20 +281,20 @@ public class EcranConfiguration extends EcranModerne {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-		entete(graphics, "Nom", colNom, largNom);
-		entete(graphics, "Commande (/...) ou message", colCommande, largCommande + 20);
-		entete(graphics, "Icône (objet du jeu)", colId, colIdLargeur);
+		entete(graphics, Langue.t("Nom", "Name"), colNom, largNom);
+		entete(graphics, Langue.t("Commande (/...) ou message", "Command (/...) or message"), colCommande, largCommande + 20);
+		entete(graphics, Langue.t("Icône (objet du jeu)", "Icon (game item)"), colId, colIdLargeur);
 		for (int i = 0; i < emplacementsIcones.size(); i++) {
 			int[] pos = emplacementsIcones.get(i);
 			graphics.item(raccourcisIcones.get(i).pileIcone(), pos[0], pos[1]);
 		}
 		if (travail.isEmpty()) {
-			graphics.centeredText(this.font, "Aucune commande : cliquez sur « + Ajouter ».", this.width / 2, HAUT_LISTE + 6, GRIS);
+			graphics.centeredText(this.font, Langue.t("Aucune commande : cliquez sur « + Ajouter ».", "No commands: click \"+ Add\"."), this.width / 2, HAUT_LISTE + 6, GRIS);
 		}
-		String compte = travail.size() + "/" + RaccourcisConfig.MAXIMUM + " commandes";
-		String bas = compte + " · Tab complète l'icône · sans « / », le texte part dans le chat";
+		String compte = travail.size() + "/" + RaccourcisConfig.MAXIMUM + Langue.t(" commandes", " commands");
+		String bas = compte + Langue.t(" · Tab complète l'icône · sans « / », le texte part dans le chat", " · Tab completes the icon · without \"/\", the text goes to chat");
 		if (this.font.width(bas) > this.width - 8) {
-			bas = compte + " · Tab complète l'icône";
+			bas = compte + Langue.t(" · Tab complète l'icône", " · Tab completes the icon");
 		}
 		graphics.centeredText(this.font, bas, this.width / 2, this.height - 9, GRIS);
 	}

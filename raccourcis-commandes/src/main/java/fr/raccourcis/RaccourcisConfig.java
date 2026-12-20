@@ -29,9 +29,9 @@ public final class RaccourcisConfig {
 	/** Les commandes de départ (celles de votre liste). « Réinitialiser » revient à celles-ci. */
 	public static List<Raccourci> parDefaut() {
 		List<Raccourci> liste = new ArrayList<>();
-		liste.add(new Raccourci("Établi", "/craft", "minecraft:crafting_table", true));
-		liste.add(new Raccourci("Enclume", "/anvil", "minecraft:anvil", true));
-		liste.add(new Raccourci("Tailleur de pierre", "/stonecutter", "minecraft:stonecutter", true));
+		liste.add(new Raccourci(Langue.t("Établi", "Crafting Table"), "/craft", "minecraft:crafting_table", true));
+		liste.add(new Raccourci(Langue.t("Enclume", "Anvil"), "/anvil", "minecraft:anvil", true));
+		liste.add(new Raccourci(Langue.t("Tailleur de pierre", "Stonecutter"), "/stonecutter", "minecraft:stonecutter", true));
 		liste.add(new Raccourci("Hiver", "/hiver", "minecraft:snow_block", true));
 		liste.add(new Raccourci("GG!", "GG!", "minecraft:firework_rocket", true));
 		liste.add(new Raccourci("Bienvenue!", "Bienvenue!", "minecraft:oak_sign", true));

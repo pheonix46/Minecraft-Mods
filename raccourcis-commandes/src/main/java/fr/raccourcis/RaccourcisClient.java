@@ -10,6 +10,10 @@ import fr.raccourcis.gui.BarreConfig;
 import fr.raccourcis.gui.BarreRaccourcis;
 import fr.raccourcis.gui.EcranModerne;
 import fr.raccourcis.mixin.AbstractContainerScreenAccessor;
+import fr.raccourcis.coffre.Recherche;
+import fr.raccourcis.coffre.Verrous;
+import fr.raccourcis.shulker.MemoireEnder;
+import fr.raccourcis.tri.Depot;
 import fr.raccourcis.tri.TriConfig;
 import fr.raccourcis.tri.Trieur;
 import fr.raccourcis.shulker.ApercuShulker;
@@ -23,6 +27,8 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -53,6 +59,9 @@ public class RaccourcisClient implements ClientModInitializer {
 		BarreConfig.charger();
 		TriConfig.charger();
 		Trieur.enregistrer();
+		Depot.enregistrer();
+		Verrous.enregistrer();
+		MemoireEnder.charger();
 		EntitesConfig.charger();
 		CompteurEntites.enregistrer();
 		ScoreboardConfig.charger();
@@ -66,14 +75,24 @@ public class RaccourcisClient implements ClientModInitializer {
 		if (ecran instanceof InventoryScreen inventaire) {
 			ecranDuRaccourci = null;
 			ajouterBarre(minecraft, inventaire);
+			Verrous.installer(inventaire);
 			return;
 		}
 		if (!(ecran instanceof AbstractContainerScreen<?> menu) || ecran instanceof CreativeModeInventoryScreen) {
 			return;
 		}
-		if (TriConfig.active() && Trieur.triable(ecran)) {
+		boolean outilsCoffre = TriConfig.active() && Trieur.triable(ecran);
+		if (outilsCoffre) {
 			ajouterTriCoffre(minecraft, menu);
 		}
+		if (Trieur.coffreEnder(ecran)) {
+			MemoireEnder.suivre(menu);
+		}
+		// La recherche passe avant les verrous : quand on écrit, la touche V va dans le champ.
+		if (ecran instanceof ContainerScreen || ecran instanceof ShulkerBoxScreen) {
+			Recherche.ajouter(menu, () -> outilsCoffre ? 2 * (BoutonModerne.TAILLE + 2) : 0);
+		}
+		Verrous.installer(menu);
 		boolean ouvertParRaccourci = System.currentTimeMillis() - derniereCommande <= DELAI_RACCOURCI_MS;
 		if (BarreConfig.retour() && (ouvertParRaccourci || ecran == ecranDuRaccourci)) {
 			derniereCommande = 0;
@@ -92,7 +111,7 @@ public class RaccourcisClient implements ClientModInitializer {
 			Raccourci copie = raccourci.copie();
 			BoutonModerne bouton = BoutonModerne.icone(copie.pileIcone(), Component.literal(copie.nom),
 					b -> executer(minecraft, copie));
-			Component detail = Component.literal(copie.commande.isEmpty() ? "(vide)" : copie.commande)
+			Component detail = Component.literal(copie.commande.isEmpty() ? Langue.t("(vide)", "(empty)") : copie.commande)
 					.withStyle(copie.estCommande() ? ChatFormatting.GRAY : ChatFormatting.YELLOW);
 			bouton.setTooltip(Tooltip.create(Component.literal(copie.nom).append("\n").append(detail)));
 			boutons.add(bouton);
@@ -102,10 +121,10 @@ public class RaccourcisClient implements ClientModInitializer {
 		if (tri != null) {
 			boutons.add(tri);
 		}
-		BoutonModerne reglages = BoutonModerne.icone(new ItemStack(Items.COMPARATOR), Component.literal("Réglages"),
+		BoutonModerne reglages = BoutonModerne.icone(new ItemStack(Items.COMPARATOR), Component.literal(Langue.t("Réglages", "Settings")),
 				b -> minecraft.gui.setScreen(EcranModerne.ouvrir(inventaire)));
-		reglages.setTooltip(Tooltip.create(Component.literal("Réglages")
-				.append(Component.literal("\nRaccourcis, barre, tri, compteur d'entités et scoreboard").withStyle(ChatFormatting.GRAY))));
+		reglages.setTooltip(Tooltip.create(Component.literal(Langue.t("Réglages", "Settings"))
+				.append(Component.literal(Langue.t("\nRaccourcis, barre, tri, compteur d'entités et scoreboard", "\nShortcuts, bar, sorting, entity counter and scoreboard")).withStyle(ChatFormatting.GRAY))));
 		boutons.add(reglages);
 
 		Cadres cadre = new Cadres();
@@ -136,19 +155,28 @@ public class RaccourcisClient implements ClientModInitializer {
 		bouton.setAlerte(enCours);
 		bouton.setMessage(Component.literal(enCours ? "■" : "⇅"));
 		bouton.setTooltip(Tooltip.create(enCours
-				? Component.literal("Arrêter le tri")
-				: Component.literal("Trier").append(Component.literal("\nVitesse : " + TriConfig.nomVitesse(ticks)
-						+ " (" + TriConfig.clicsParSeconde(ticks) + " clics/s)").withStyle(ChatFormatting.GRAY))));
+				? Component.literal(Langue.t("Arrêter le tri", "Stop sorting"))
+				: Component.literal(Langue.t("Trier", "Sort")).append(Component.literal(Langue.t("\nVitesse : ", "\nSpeed: ") + TriConfig.nomVitesse(ticks)
+						+ " (" + TriConfig.clicsParSeconde(ticks) + Langue.t(" clics/s)", " clicks/s)")).withStyle(ChatFormatting.GRAY))));
 	}
 
-	/** Bouton de tri à droite d'un vrai coffre. */
+	/** Boutons de tri et de dépôt à droite d'un vrai coffre. */
 	private static void ajouterTriCoffre(Minecraft minecraft, AbstractContainerScreen<?> coffre) {
 		BoutonModerne tri = boutonTri(minecraft, coffre);
+		BoutonModerne depot = BoutonModerne.icone(new ItemStack(Items.HOPPER), Langue.c("Déposer", "Deposit"),
+				b -> Depot.lancer(minecraft));
+		depot.setTooltip(Tooltip.create(Langue.c("Déposer", "Deposit").copy().append(Langue.c(
+				"\nEnvoie dans le coffre les objets de l'inventaire qu'il contient déjà (sauf barre d'action et cases verrouillées).",
+				"\nMoves into the chest the items it already contains (except hotbar and locked slots).").copy()
+				.withStyle(ChatFormatting.GRAY))));
 		Screens.getWidgets(coffre).add(tri);
+		Screens.getWidgets(coffre).add(depot);
 		Runnable placer = () -> {
 			AbstractContainerScreenAccessor acces = (AbstractContainerScreenAccessor) coffre;
 			tri.setX(acces.raccourcis$getLeftPos() + acces.raccourcis$getImageWidth() + 2);
 			tri.setY(acces.raccourcis$getTopPos());
+			depot.setX(tri.getX());
+			depot.setY(tri.getY() + BoutonModerne.TAILLE + 2);
 		};
 		placer.run();
 		ScreenEvents.beforeExtract(coffre).register((s, graphics, x, y, delta) -> {
@@ -159,8 +187,8 @@ public class RaccourcisClient implements ClientModInitializer {
 
 	/** « ← Inventaire » au-dessus d'un menu ouvert par un raccourci (/craft, /anvil…). */
 	private static void ajouterRetour(Minecraft minecraft, AbstractContainerScreen<?> menu) {
-		BoutonModerne retour = BoutonModerne.texte(Component.literal("← Inventaire"), 0, b -> retourInventaire(minecraft));
-		retour.setTooltip(Tooltip.create(Component.literal("Fermer ce menu et revenir à l'inventaire")));
+		BoutonModerne retour = BoutonModerne.texte(Component.literal(Langue.t("← Inventaire", "← Inventory")), 0, b -> retourInventaire(minecraft));
+		retour.setTooltip(Tooltip.create(Component.literal(Langue.t("Fermer ce menu et revenir à l'inventaire", "Close this menu and go back to the inventory"))));
 		Screens.getWidgets(menu).add(retour);
 		Runnable placer = () -> {
 			AbstractContainerScreenAccessor acces = (AbstractContainerScreenAccessor) menu;

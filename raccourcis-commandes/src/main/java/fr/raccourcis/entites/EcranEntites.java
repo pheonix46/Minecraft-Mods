@@ -1,5 +1,6 @@
 package fr.raccourcis.entites;
 
+import fr.raccourcis.Langue;
 import fr.raccourcis.entites.EntitesConfig.Regle;
 import fr.raccourcis.gui.BoutonModerne;
 import fr.raccourcis.gui.ChampModerne;
@@ -48,28 +49,28 @@ public class EcranEntites extends EcranModerne {
 		x0 = (this.width - largeur) / 2;
 		int col = (largeur - 8) / 3;
 
-		option(0, 0, col, "Affichage : " + (EntitesConfig.affiche() ? "Oui" : "Non"),
-				"Afficher le compteur à l'écran (touche J par défaut, modifiable dans Contrôles).",
+		option(0, 0, col, Langue.t("Affichage : ", "Display: ") + (EntitesConfig.affiche() ? Langue.t("Oui", "Yes") : Langue.t("Non", "No")),
+				Langue.t("Afficher le compteur à l'écran (touche J par défaut, modifiable dans Contrôles).", "Show the counter on screen (J key by default, can be changed in Controls)."),
 				EntitesConfig::basculerAffichage);
-		BoutonModerne position = BoutonModerne.texte(Component.literal("Position : " + EntitesConfig.nomPosition() + "…"), col,
+		BoutonModerne position = BoutonModerne.texte(Component.literal(Langue.t("Position : ", "Position: ") + EntitesConfig.nomPosition() + "…"), col,
 				b -> this.minecraft.gui.setScreen(new EcranPlacementEntites(this)));
 		position.setX(x0 + col + 4);
 		position.setY(HAUT);
-		position.setTooltip(Tooltip.create(Component.literal("Ouvrir l'écran de placement : faites glisser le compteur à la souris, molette pour la taille.")));
+		position.setTooltip(Tooltip.create(Component.literal(Langue.t("Ouvrir l'écran de placement : faites glisser le compteur à la souris, molette pour la taille.", "Open the placement screen: drag the counter with the mouse, scroll wheel for size."))));
 		addRenderableWidget(position);
-		option(2, 0, col, "Portée : " + EntitesConfig.nomPortee(),
-				"Distance autour de vous. « Tout le chargé » = tout ce que le serveur vous envoie.",
+		option(2, 0, col, Langue.t("Portée : ", "Range: ") + EntitesConfig.nomPortee(),
+				Langue.t("Distance autour de vous. « Tout le chargé » = tout ce que le serveur vous envoie.", "Distance around you. \"All loaded\" = everything the server sends you."),
 				EntitesConfig::porteeSuivante);
-		option(0, 1, col, "Compter : " + (EntitesConfig.tout() ? "Tout" : "Créatures"),
-				"Créatures : mobs, animaux et joueurs.\nTout : aussi objets au sol, chariots, flèches, cadres…",
+		option(0, 1, col, Langue.t("Compter : ", "Count: ") + (EntitesConfig.tout() ? Langue.t("Tout", "All") : Langue.t("Créatures", "Creatures")),
+				Langue.t("Créatures : mobs, animaux et joueurs.\nTout : aussi objets au sol, chariots, flèches, cadres…", "Creatures: mobs, animals and players.\nAll: also dropped items, minecarts, arrows, frames…"),
 				EntitesConfig::basculerTout);
-		option(1, 1, col, "Lignes : " + EntitesConfig.nomLignes(),
-				"Nombre maximum de lignes ; le reste est résumé en « + N autres ».", EntitesConfig::lignesSuivantes);
-		option(2, 1, col, "Taille : " + EntitesConfig.nomTaille(),
-				"Taille du panneau à l'écran.", EntitesConfig::tailleSuivante);
+		option(1, 1, col, Langue.t("Lignes : ", "Lines: ") + EntitesConfig.nomLignes(),
+				Langue.t("Nombre maximum de lignes ; le reste est résumé en « + N autres ».", "Maximum number of lines; the rest is summed up as \"+ N others\"."), EntitesConfig::lignesSuivantes);
+		option(2, 1, col, Langue.t("Taille : ", "Size: ") + EntitesConfig.nomTaille(),
+				Langue.t("Taille du panneau à l'écran.", "Size of the panel on screen."), EntitesConfig::tailleSuivante);
 
-		ChampModerne champ = new ChampModerne(x0, HAUT + 62, largeur, 18, Component.literal("Rechercher"));
-		champ.setHint(Component.literal("Rechercher une entité…"));
+		ChampModerne champ = new ChampModerne(x0, HAUT + 62, largeur, 18, Component.literal(Langue.t("Rechercher", "Search")));
+		champ.setHint(Component.literal(Langue.t("Rechercher une entité…", "Search for an entity…")));
 		champ.setValue(recherche);
 		champ.setResponder(valeur -> {
 			recherche = valeur;
@@ -81,7 +82,7 @@ public class EcranEntites extends EcranModerne {
 		hautListe = HAUT + 88;
 		basListe = this.height - 32;
 
-		remise = BoutonModerne.texte(Component.literal("Tout remettre sur Auto"), 0, b -> {
+		remise = BoutonModerne.texte(Component.literal(Langue.t("Tout remettre sur Auto", "Reset all to Auto")), 0, b -> {
 			EntitesConfig.effacerRegles();
 			rebuildWidgets();
 		});
@@ -213,10 +214,10 @@ public class EcranEntites extends EcranModerne {
 		}
 		g.disableScissor();
 		if (entrees.isEmpty()) {
-			g.centeredText(this.font, "Aucune entité ne correspond.", this.width / 2, hautListe + 10, 0xFFA0A6B0);
+			g.centeredText(this.font, Langue.t("Aucune entité ne correspond.", "No matching entity."), this.width / 2, hautListe + 10, 0xFFA0A6B0);
 		}
 
-		String aide = "Auto : affichée si présente · Toujours : épinglée en haut · Jamais : masquée";
+		String aide = Langue.t("Auto : affichée si présente · Toujours : épinglée en haut · Jamais : masquée", "Auto: shown if present · Always: pinned on top · Never: hidden");
 		if (this.font.width(aide) <= largeur) {
 			g.centeredText(this.font, aide, this.width / 2, HAUT + 50, 0xFF8A919C);
 		}
@@ -240,7 +241,7 @@ public class EcranEntites extends EcranModerne {
 			if (r.ordinal() > 0) {
 				g.fill(sx, y + 2, sx + 1, y + h - 2, 0xFF3A404D);
 			}
-			g.centeredText(this.font, r.nom, sx + LARG_SEGMENT / 2, y + 3, choisie ? 0xFFFFFFFF : 0xFF8A919C);
+			g.centeredText(this.font, r.nom(), sx + LARG_SEGMENT / 2, y + 3, choisie ? 0xFFFFFFFF : 0xFF8A919C);
 		}
 		g.fill(x, y, x + 3 * LARG_SEGMENT, y + 1, 0xFF3A404D);
 		g.fill(x, y + h - 1, x + 3 * LARG_SEGMENT, y + h, 0xFF3A404D);

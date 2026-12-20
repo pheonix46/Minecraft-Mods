@@ -1,5 +1,6 @@
 package fr.raccourcis.tri;
 
+import fr.raccourcis.Langue;
 import fr.raccourcis.RaccourcisClient;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -38,6 +39,7 @@ public final class Trieur {
 	private static final long DELAI_OUVERTURE_MS = 2000;
 
 	private static long dernierBlocConteneur;
+	private static boolean dernierBlocEnder;
 
 	private static AbstractContainerMenu menu;
 	private static List<Integer> casesMenu;
@@ -56,6 +58,7 @@ public final class Trieur {
 				if (bloc instanceof ChestBlock || bloc instanceof BarrelBlock
 						|| bloc instanceof ShulkerBoxBlock || bloc instanceof EnderChestBlock) {
 					dernierBlocConteneur = System.currentTimeMillis();
+					dernierBlocEnder = bloc instanceof EnderChestBlock;
 				}
 			}
 			return InteractionResult.PASS;
@@ -74,6 +77,12 @@ public final class Trieur {
 		return false;
 	}
 
+	/** Vrai si cet écran vient d'être ouvert par un clic droit sur un coffre de l'Ender. */
+	public static boolean coffreEnder(Screen ecran) {
+		return ecran instanceof ContainerScreen && dernierBlocEnder
+				&& System.currentTimeMillis() - dernierBlocConteneur <= DELAI_OUVERTURE_MS;
+	}
+
 	public static boolean enCours() {
 		return clics != null;
 	}
@@ -81,7 +90,10 @@ public final class Trieur {
 	/** Bouton « Trier » : lance le tri, ou l'arrête s'il est déjà en cours. */
 	public static void basculer(Minecraft minecraft, Screen ecran) {
 		if (enCours()) {
-			arreter(minecraft, "Tri annulé.");
+			arreter(minecraft, Langue.t("Tri annulé.", "Sorting cancelled."));
+			return;
+		}
+		if (Depot.enCours()) {
 			return;
 		}
 		LocalPlayer joueur = minecraft.player;
@@ -89,12 +101,12 @@ public final class Trieur {
 			return;
 		}
 		if (joueur.isCreative() || joueur.isSpectator()) {
-			message(minecraft, "Tri indisponible en mode créatif ou spectateur.");
+			message(minecraft, Langue.t("Tri indisponible en mode créatif ou spectateur.", "Sorting unavailable in creative or spectator mode."));
 			return;
 		}
 		AbstractContainerMenu menuActuel = joueur.containerMenu;
 		if (!menuActuel.getCarried().isEmpty()) {
-			message(minecraft, "Posez d'abord l'objet que vous tenez.");
+			message(minecraft, Langue.t("Posez d'abord l'objet que vous tenez.", "Put down the item you are holding first."));
 			return;
 		}
 		List<Integer> cases = casesATrier(ecran, menuActuel);
@@ -105,18 +117,18 @@ public final class Trieur {
 		for (int index : cases) {
 			ItemStack pile = menuActuel.getSlot(index).getItem();
 			if (pile.getItem() instanceof BundleItem) {
-				message(minecraft, "Tri impossible : un sac (bundle) est dans la zone à trier.");
+				message(minecraft, Langue.t("Tri impossible : un sac (bundle) est dans la zone à trier.", "Can't sort: a bundle is in the area to sort."));
 				return;
 			}
 			contenu.add(pile);
 		}
 		List<PlanTri.Clic> plan = PlanTri.calculer(contenu);
 		if (plan.isEmpty()) {
-			message(minecraft, "Déjà trié.");
+			message(minecraft, Langue.t("Déjà trié.", "Already sorted."));
 			return;
 		}
 		if (plan.size() > CLICS_MAX) {
-			message(minecraft, "Tri trop long (" + plan.size() + " clics), annulé par prudence.");
+			message(minecraft, Langue.t("Tri trop long (", "Sort too long (") + plan.size() + Langue.t(" clics), annulé par prudence.", " clicks), cancelled to be safe."));
 			return;
 		}
 		menu = menuActuel;
@@ -124,12 +136,12 @@ public final class Trieur {
 		clics = plan;
 		prochain = 0;
 		attente = 0;
-		message(minecraft, "Tri en cours… (" + plan.size() + " clics)");
+		message(minecraft, Langue.t("Tri en cours… (", "Sorting… (") + plan.size() + Langue.t(" clics)", " clicks)"));
 	}
 
 	/**
-	 * Cases concernées : dans l'inventaire, les 27 cases principales (pas la barre d'action
-	 * ni l'armure) ; dans un coffre, uniquement les cases du coffre.
+	 * Cases concernées : dans l'inventaire, les 27 cases principales (pas la barre d'action,
+	 * ni l'armure, ni les cases verrouillées) ; dans un coffre, uniquement les cases du coffre.
 	 */
 	private static List<Integer> casesATrier(Screen ecran, AbstractContainerMenu menuActuel) {
 		List<Integer> cases = new ArrayList<>();
@@ -139,7 +151,7 @@ public final class Trieur {
 			boolean duJoueur = slot.container instanceof Inventory;
 			if (inventaire) {
 				int n = slot.getContainerSlot();
-				if (duJoueur && n >= 9 && n < 36) {
+				if (duJoueur && n >= 9 && n < 36 && !TriConfig.verrouillee(n)) {
 					cases.add(i);
 				}
 			} else if (!duJoueur) {
@@ -155,7 +167,7 @@ public final class Trieur {
 		}
 		LocalPlayer joueur = minecraft.player;
 		if (joueur == null || minecraft.gameMode == null || joueur.containerMenu != menu) {
-			arreter(minecraft, "Tri arrêté : le coffre a été fermé.");
+			arreter(minecraft, Langue.t("Tri arrêté : le coffre a été fermé.", "Sorting stopped: the chest was closed."));
 			return;
 		}
 		if (attente > 0) {
@@ -168,7 +180,7 @@ public final class Trieur {
 		}
 		PlanTri.Clic clic = clics.get(prochain);
 		if (!conforme(clic)) {
-			arreter(minecraft, "Tri arrêté : le contenu a changé (rien n'est perdu).");
+			arreter(minecraft, Langue.t("Tri arrêté : le contenu a changé (rien n'est perdu).", "Sorting stopped: the contents changed (nothing is lost)."));
 			return;
 		}
 		minecraft.gameMode.handleContainerInput(menu.containerId, casesMenu.get(clic.caseZone()), 0,
@@ -194,7 +206,7 @@ public final class Trieur {
 	private static void terminer(Minecraft minecraft) {
 		int total = clics.size();
 		effacer();
-		message(minecraft, "Tri terminé (" + total + " clics).");
+		message(minecraft, Langue.t("Tri terminé (", "Sorting done (") + total + Langue.t(" clics).", " clicks)."));
 	}
 
 	private static void arreter(Minecraft minecraft, String raison) {
@@ -212,7 +224,7 @@ public final class Trieur {
 				}
 			}
 			if (!menuArrete.getCarried().isEmpty()) {
-				raison = raison + " Un objet est resté sur le curseur : posez-le.";
+				raison = raison + Langue.t(" Un objet est resté sur le curseur : posez-le.", " An item is still on the cursor: put it down.");
 			}
 		}
 		message(minecraft, raison);

@@ -1,5 +1,6 @@
 package fr.raccourcis.tri;
 
+import fr.raccourcis.Langue;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import fr.raccourcis.RaccourcisClient;
@@ -34,18 +35,26 @@ public final class TriConfig {
 		boolean deplacerShulker = true;
 		/** Jauge de remplissage sur l'icône des boîtes de Shulker. */
 		boolean jaugeShulker = true;
+		/** Cases de l'inventaire (0-8 barre d'action, 9-35 inventaire) que le tri et le dépôt ne touchent jamais. */
+		java.util.List<Integer> casesVerrouillees = new java.util.ArrayList<>();
 		/** Grille du contenu des Shulker au survol, à la place de la liste de texte du jeu. */
 		boolean apercuShulker = true;
 	}
 
 	/** Ordre des boîtes de Shulker. Dans tous les cas, les boîtes renommées passent devant. */
 	public enum OrdreShulker {
-		CONTENU("par contenu"), COULEUR("par couleur"), NOM("par nom");
+		CONTENU("par contenu", "by contents"), COULEUR("par couleur", "by color"), NOM("par nom", "by name");
 
-		public final String nom;
+		private final String nomFr;
+		private final String nomEn;
 
-		OrdreShulker(String nom) {
-			this.nom = nom;
+		OrdreShulker(String fr, String en) {
+			this.nomFr = fr;
+			this.nomEn = en;
+		}
+
+		public String nom() {
+			return Langue.t(nomFr, nomEn);
 		}
 	}
 
@@ -106,6 +115,24 @@ public final class TriConfig {
 		sauvegarder();
 	}
 
+	public static boolean verrouillee(int caseInventaire) {
+		return donnees.casesVerrouillees != null && donnees.casesVerrouillees.contains(caseInventaire);
+	}
+
+	/** Verrouille ou déverrouille une case ; renvoie vrai si elle est maintenant verrouillée. */
+	public static boolean basculerVerrou(int caseInventaire) {
+		if (donnees.casesVerrouillees == null) {
+			donnees.casesVerrouillees = new java.util.ArrayList<>();
+		}
+		boolean verrouillee = !donnees.casesVerrouillees.remove(Integer.valueOf(caseInventaire));
+		if (verrouillee) {
+			donnees.casesVerrouillees.add(caseInventaire);
+			java.util.Collections.sort(donnees.casesVerrouillees);
+		}
+		sauvegarder();
+		return verrouillee;
+	}
+
 	public static int ticksEntreClics() {
 		return Math.max(1, Math.min(40, donnees.ticksEntreClics));
 	}
@@ -113,11 +140,12 @@ public final class TriConfig {
 	/** Vitesses proposées en jeu, de la plus prudente à la plus rapide (ticks entre deux clics). */
 	private static final int[] VITESSES = {8, 5, 3, 2, 1};
 	private static final String[] NOMS = {"Très lente", "Lente", "Normale", "Rapide", "Très rapide"};
+	private static final String[] NOMS_EN = {"Very slow", "Slow", "Normal", "Fast", "Very fast"};
 
 	public static String nomVitesse(int ticks) {
 		for (int i = 0; i < VITESSES.length; i++) {
 			if (VITESSES[i] == ticks) {
-				return NOMS[i];
+				return Langue.t(NOMS[i], NOMS_EN[i]);
 			}
 		}
 		return ticks + " ticks";
@@ -125,7 +153,9 @@ public final class TriConfig {
 
 	/** Clics par seconde, par exemple « 6,7 ». */
 	public static String clicsParSeconde(int ticks) {
-		return String.format(java.util.Locale.FRANCE, "%.1f", 20.0 / Math.max(1, ticks)).replace(",0", "");
+		boolean francais = Langue.francais();
+		return String.format(francais ? java.util.Locale.FRANCE : java.util.Locale.ROOT, "%.1f", 20.0 / Math.max(1, ticks))
+				.replace(francais ? ",0" : ".0", "");
 	}
 
 	/** Vitesse suivante dans le cycle Très lente → … → Très rapide → Très lente. */

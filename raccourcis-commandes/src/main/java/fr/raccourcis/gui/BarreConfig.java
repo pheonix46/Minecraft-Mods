@@ -1,5 +1,6 @@
 package fr.raccourcis.gui;
 
+import fr.raccourcis.Langue;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import fr.raccourcis.RaccourcisClient;
@@ -17,14 +18,21 @@ public final class BarreConfig {
 	private static final Path FICHIER = FabricLoader.getInstance().getConfigDir().resolve("raccourcis-barre.json");
 
 	public enum Opacite {
-		INVISIBLE("Invisible", 0x00), LEGERE("Légère", 0x60), MOYENNE("Moyenne", 0xA0), FORTE("Forte", 0xD8), OPAQUE("Opaque", 0xFF);
+		INVISIBLE("Invisible", "Invisible", 0x00), LEGERE("Légère", "Light", 0x60), MOYENNE("Moyenne", "Medium", 0xA0),
+		FORTE("Forte", "Strong", 0xD8), OPAQUE("Opaque", "Opaque", 0xFF);
 
-		public final String nom;
+		private final String nomFr;
+		private final String nomEn;
 		public final int alpha;
 
-		Opacite(String nom, int alpha) {
-			this.nom = nom;
+		Opacite(String fr, String en, int alpha) {
+			this.nomFr = fr;
+			this.nomEn = en;
 			this.alpha = alpha;
+		}
+
+		public String nom() {
+			return Langue.t(nomFr, nomEn);
 		}
 	}
 

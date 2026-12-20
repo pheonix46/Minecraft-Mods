@@ -1,5 +1,6 @@
 package fr.raccourcis.scoreboard;
 
+import fr.raccourcis.Langue;
 import com.mojang.blaze3d.platform.InputConstants;
 import fr.raccourcis.gui.BoutonModerne;
 import fr.raccourcis.gui.EcranModerne;
@@ -34,17 +35,17 @@ public class EcranScoreboard extends EcranModerne {
 	@Override
 	protected void initContenu() {
 		List<BoutonModerne> barre = new ArrayList<>();
-		barre.add(option("Style : " + ScoreboardConfig.style().nom,
-				"Moderne : le style de la barre, placement libre.\nD'origine : le tableau normal du jeu.\nMasqué : aucun tableau.",
+		barre.add(option(Langue.t("Style : ", "Style: ") + ScoreboardConfig.style().nom(),
+				Langue.t("Moderne : le style de la barre, placement libre.\nD'origine : le tableau normal du jeu.\nMasqué : aucun tableau.", "Modern: the bar's style, free placement.\nVanilla: the game's normal scoreboard.\nHidden: no scoreboard."),
 				ScoreboardConfig::styleSuivant));
 		if (ScoreboardConfig.style() == ScoreboardConfig.Style.MODERNE) {
-			barre.add(option("Fond : " + ScoreboardConfig.fond().nom, "Opacité du fond du tableau.", ScoreboardConfig::fondSuivant));
-			barre.add(option("Nombres : " + (ScoreboardConfig.nombres() ? "Oui" : "Non"),
-					"Afficher les nombres (en rouge) à droite des lignes.", ScoreboardConfig::basculerNombres));
-			barre.add(option("Position d'origine", "Remettre le tableau à droite, au milieu, à sa taille normale.",
+			barre.add(option(Langue.t("Fond : ", "Background: ") + ScoreboardConfig.fond().nom(), Langue.t("Opacité du fond du tableau.", "Opacity of the scoreboard background."), ScoreboardConfig::fondSuivant));
+			barre.add(option(Langue.t("Nombres : ", "Numbers: ") + (ScoreboardConfig.nombres() ? Langue.t("Oui", "Yes") : Langue.t("Non", "No")),
+					Langue.t("Afficher les nombres (en rouge) à droite des lignes.", "Show the (red) numbers to the right of the lines."), ScoreboardConfig::basculerNombres));
+			barre.add(option(Langue.t("Position d'origine", "Default position"), Langue.t("Remettre le tableau à droite, au milieu, à sa taille normale.", "Put the scoreboard back on the right, in the middle, at its normal size."),
 					ScoreboardConfig::positionParDefaut));
 		}
-		BoutonModerne termine = BoutonModerne.texte(Component.literal("Terminé"), 70, b -> onClose());
+		BoutonModerne termine = BoutonModerne.texte(Component.literal(Langue.t("Terminé", "Done")), 70, b -> onClose());
 		barre.add(termine);
 
 		int total = -4;
@@ -178,12 +179,12 @@ public class EcranScoreboard extends EcranModerne {
 			Cadre cadre = ScoreboardModerne.cadre(this.width, this.height, c);
 			boolean survol = glisse || cadre.contient(mouseX, mouseY);
 			ScoreboardModerne.dessiner(g, c, cadre, survol);
-			aide = "Glissez le tableau pour le placer · Molette sur le tableau : taille ("
+			aide = Langue.t("Glissez le tableau pour le placer · Molette sur le tableau : taille (", "Drag the scoreboard to place it · Scroll on it: size (")
 					+ Math.round(ScoreboardConfig.taille() * 100) + " %)";
 		} else if (ScoreboardConfig.style() == ScoreboardConfig.Style.ORIGINE) {
-			aide = "Style d'origine : le tableau du jeu, à sa place habituelle. Choisissez « Moderne » pour le déplacer.";
+			aide = Langue.t("Style d'origine : le tableau du jeu, à sa place habituelle. Choisissez « Moderne » pour le déplacer.", "Vanilla style: the game's scoreboard, in its usual place. Choose \"Modern\" to move it.");
 		} else {
-			aide = "Scoreboard masqué.";
+			aide = Langue.t("Scoreboard masqué.", "Scoreboard hidden.");
 		}
 		int largeur = this.font.width(aide) + 12;
 		int x = (this.width - largeur) / 2;

@@ -1,5 +1,6 @@
 package fr.raccourcis.gui;
 
+import fr.raccourcis.Langue;
 import fr.raccourcis.Raccourci;
 import fr.raccourcis.RaccourcisConfig;
 import fr.raccourcis.tri.TriConfig;
@@ -36,14 +37,14 @@ public class EcranBarre extends EcranModerne {
 		int col = (largeur - 4) / 2;
 
 		int y = HAUT + 14;
-		option(0, y, col, "Opacité du fond : " + BarreConfig.opacite().nom,
-				Component.literal("Opacité du cadre derrière les boutons."), BarreConfig::opaciteSuivante);
-		option(1, y, col, "Boutons par ligne : " + BarreConfig.nomParLigne(),
-				Component.literal("Nombre maximum de boutons par ligne. Auto : jusqu'à 12, lignes équilibrées."),
+		option(0, y, col, Langue.t("Opacité du fond : ", "Background opacity: ") + BarreConfig.opacite().nom(),
+				Component.literal(Langue.t("Opacité du cadre derrière les boutons.", "Opacity of the frame behind the buttons.")), BarreConfig::opaciteSuivante);
+		option(1, y, col, Langue.t("Boutons par ligne : ", "Buttons per row: ") + BarreConfig.nomParLigne(),
+				Component.literal(Langue.t("Nombre maximum de boutons par ligne. Auto : jusqu'à 12, lignes équilibrées.", "Maximum number of buttons per row. Auto: up to 12, balanced rows.")),
 				BarreConfig::parLigneSuivant);
 		y += 24;
-		option(0, y, col, "Bouton « ← Inventaire » : " + (BarreConfig.retour() ? "Oui" : "Non"),
-				Component.literal("Après un raccourci qui ouvre un menu (/craft, /anvil…), un bouton pour revenir à l'inventaire."),
+		option(0, y, col, Langue.t("Bouton « ← Inventaire » : ", "\"← Inventory\" button: ") + (BarreConfig.retour() ? Langue.t("Oui", "Yes") : Langue.t("Non", "No")),
+				Component.literal(Langue.t("Après un raccourci qui ouvre un menu (/craft, /anvil…), un bouton pour revenir à l'inventaire.", "After a shortcut that opens a menu (/craft, /anvil…), a button to go back to the inventory.")),
 				BarreConfig::basculerRetour);
 
 		yApercu = y + 34;
@@ -51,15 +52,15 @@ public class EcranBarre extends EcranModerne {
 
 		yTri = yApercu + 16 + hauteurApercu;
 		y = yTri + 14;
-		option(0, y, col, "Tri : " + (TriConfig.active() ? "Activé" : "Désactivé"),
-				Component.literal("Bouton ⇅ dans l'inventaire et à côté des coffres."), TriConfig::basculerActive);
+		option(0, y, col, Langue.t("Tri : ", "Sorting: ") + (TriConfig.active() ? Langue.t("Activé", "On") : Langue.t("Désactivé", "Off")),
+				Component.literal(Langue.t("Bouton ⇅ dans l'inventaire et à côté des coffres.", "⇅ button in the inventory and next to chests.")), TriConfig::basculerActive);
 		int ticks = TriConfig.ticksEntreClics();
-		Component aideVitesse = Component.literal("Vitesse du tri : " + TriConfig.clicsParSeconde(ticks)
-						+ " clics par seconde (" + ticks + (ticks > 1 ? " ticks" : " tick") + " entre deux clics).\n")
+		Component aideVitesse = Component.literal(Langue.t("Vitesse du tri : ", "Sorting speed: ") + TriConfig.clicsParSeconde(ticks)
+						+ Langue.t(" clics par seconde (", " clicks per second (") + ticks + (ticks > 1 ? " ticks" : " tick") + Langue.t(" entre deux clics).\n", " between two clicks).\n"))
 				.append(ticks <= 1
-						? Component.literal("Très rapide : risque d'être signalé par l'anticheat.").withStyle(ChatFormatting.RED)
-						: Component.literal("Plus lent = plus sûr face à l'anticheat.").withStyle(ChatFormatting.GRAY));
-		BoutonModerne vitesse = option(1, y, col, "Vitesse : " + TriConfig.nomVitesse(ticks), aideVitesse,
+						? Component.literal(Langue.t("Très rapide : risque d'être signalé par l'anticheat.", "Very fast: may be flagged by the anticheat.")).withStyle(ChatFormatting.RED)
+						: Component.literal(Langue.t("Plus lent = plus sûr face à l'anticheat.", "Slower = safer against the anticheat.")).withStyle(ChatFormatting.GRAY));
+		BoutonModerne vitesse = option(1, y, col, Langue.t("Vitesse : ", "Speed: ") + TriConfig.nomVitesse(ticks), aideVitesse,
 				() -> TriConfig.definirTicksEntreClics(TriConfig.vitesseSuivante(TriConfig.ticksEntreClics())));
 		vitesse.setAlerte(ticks <= 1);
 		vitesse.active = TriConfig.active();
@@ -67,27 +68,32 @@ public class EcranBarre extends EcranModerne {
 
 		yShulker = y + 34;
 		y = yShulker + 14;
-		option(0, y, col, "Ordre : " + TriConfig.ordreShulker().nom,
-				Component.literal("""
+		option(0, y, col, Langue.t("Ordre : ", "Order: ") + TriConfig.ordreShulker().nom(),
+				Component.literal(Langue.francais() ? """
 						Par contenu : une seule sorte d'objet avant les mélanges, objets dans l'ordre de \
 						l'inventaire créatif, les plus pleines d'abord.
 						Par couleur : couleur, puis contenu.
 						Par nom : ordre alphabétique du nom affiché.
-						Dans tous les cas, les boîtes renommées passent devant."""),
+						Dans tous les cas, les boîtes renommées passent devant.""" : """
+						By contents: single-item boxes before mixed ones, items in creative inventory order, \
+						fullest first.
+						By color: color, then contents.
+						By name: alphabetical order of the displayed name.
+						Renamed boxes always come first."""),
 				TriConfig::ordreShulkerSuivant).active = TriConfig.active() && TriConfig.deplacerShulker();
-		option(1, y, col, "Boîtes vides : " + (TriConfig.shulkerVidesDebut() ? "au début" : "à la fin"),
-				Component.literal("Place des boîtes de Shulker vides (non renommées)."),
+		option(1, y, col, Langue.t("Boîtes vides : ", "Empty boxes: ") + (TriConfig.shulkerVidesDebut() ? Langue.t("au début", "first") : Langue.t("à la fin", "last")),
+				Component.literal(Langue.t("Place des boîtes de Shulker vides (non renommées).", "Where empty shulker boxes go (unnamed ones).")),
 				TriConfig::basculerShulkerVidesDebut).active = TriConfig.active() && TriConfig.deplacerShulker();
 		y += 24;
-		option(0, y, col, "Déplacer les Shulker : " + (TriConfig.deplacerShulker() ? "Oui" : "Non"),
-				Component.literal("Non : le tri range tout le reste autour des boîtes, qui restent à leur place."),
+		option(0, y, col, Langue.t("Déplacer les Shulker : ", "Move shulkers: ") + (TriConfig.deplacerShulker() ? Langue.t("Oui", "Yes") : Langue.t("Non", "No")),
+				Component.literal(Langue.t("Non : le tri range tout le reste autour des boîtes, qui restent à leur place.", "No: sorting arranges everything else around the boxes, which stay in place.")),
 				TriConfig::basculerDeplacerShulker).active = TriConfig.active();
-		option(1, y, col, "Jauge de remplissage : " + (TriConfig.jaugeShulker() ? "Oui" : "Non"),
-				Component.literal("Une barre sous l'icône de chaque boîte : elle se remplit avec la boîte, rouge quand elle est pleine."),
+		option(1, y, col, Langue.t("Jauge de remplissage : ", "Fill gauge: ") + (TriConfig.jaugeShulker() ? Langue.t("Oui", "Yes") : Langue.t("Non", "No")),
+				Component.literal(Langue.t("Une barre sous l'icône de chaque boîte : elle se remplit avec la boîte, rouge quand elle est pleine.", "A bar under each box icon: it fills up with the box, red when full.")),
 				TriConfig::basculerJaugeShulker);
 		y += 24;
-		option(0, y, col, "Aperçu au survol : " + (TriConfig.apercuShulker() ? "Oui" : "Non"),
-				Component.literal("Au survol d'une boîte de Shulker, une grille avec les icônes de son contenu et un résumé."),
+		option(0, y, col, Langue.t("Aperçu au survol : ", "Preview on hover: ") + (TriConfig.apercuShulker() ? Langue.t("Oui", "Yes") : Langue.t("Non", "No")),
+				Component.literal(Langue.t("Au survol d'une boîte de Shulker, une grille avec les icônes de son contenu et un résumé.", "When hovering a shulker box, a grid with its contents and a summary.")),
 				TriConfig::basculerApercuShulker);
 
 		boutonTermine(x0 + largeur - 90, this.height - 30, 90);
@@ -120,7 +126,7 @@ public class EcranBarre extends EcranModerne {
 			boutons.add(BoutonModerne.texte(Component.literal("⇅"), BoutonModerne.TAILLE, b -> {
 			}));
 		}
-		boutons.add(BoutonModerne.icone(new ItemStack(Items.COMPARATOR), Component.literal("Réglages"), b -> {
+		boutons.add(BoutonModerne.icone(new ItemStack(Items.COMPARATOR), Component.literal(Langue.t("Réglages", "Settings")), b -> {
 		}));
 		Cadres cadre = new Cadres();
 		addRenderableWidget(cadre);
@@ -154,9 +160,9 @@ public class EcranBarre extends EcranModerne {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(g, mouseX, mouseY, partialTick);
-		section(g, "Barre de l'inventaire", x0, HAUT);
-		section(g, "Aperçu", x0, yApercu);
-		section(g, "Tri des coffres et de l'inventaire", x0, yTri);
-		section(g, "Boîtes de Shulker", x0, yShulker);
+		section(g, Langue.t("Barre de l'inventaire", "Inventory bar"), x0, HAUT);
+		section(g, Langue.t("Aperçu", "Preview"), x0, yApercu);
+		section(g, Langue.t("Tri des coffres et de l'inventaire", "Chest and inventory sorting"), x0, yTri);
+		section(g, Langue.t("Boîtes de Shulker", "Shulker boxes"), x0, yShulker);
 	}
 }
