@@ -2,6 +2,7 @@ package fr.pheonix46.raccourcis.entites;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import fr.pheonix46.raccourcis.entites.EntitesConfig.Regle;
+import fr.pheonix46.raccourcis.scoreboard.ScoreboardModerne.Cadre;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -43,6 +44,8 @@ public final class CompteurEntites {
 	private static final int MARGE = 5;
 	private static final int LARGEUR_NOM_MAX = 130;
 	private static final int TICKS_ENTRE_COMPTAGES = 10;
+	private static final int BORD_ECRAN = 4;
+	private static final String TITRE = "Entités";
 
 	/** Une ligne du panneau : une sorte d'entité et son nombre. */
 	public record Ligne(EntityType<?> type, String id, String nom, int nombre, Regle regle) {
@@ -78,7 +81,8 @@ public final class CompteurEntites {
 			comptes = Map.of();
 			return;
 		}
-		boolean utile = EntitesConfig.affiche() || minecraft.gui.screen() instanceof EcranEntites;
+		boolean utile = EntitesConfig.affiche() || minecraft.gui.screen() instanceof EcranEntites
+				|| minecraft.gui.screen() instanceof EcranPlacementEntites;
 		if (!utile || ++ticks < TICKS_ENTRE_COMPTAGES) {
 			return;
 		}
@@ -194,12 +198,26 @@ public final class CompteurEntites {
 		g.pose().popMatrix();
 	}
 
+	/** Contenu prêt à dessiner, avec sa taille sans mise à l'échelle. */
+	public record Panneau(int largeur, int hauteur, String total, List<Ligne> visibles, List<String> noms,
+			String reste, String vide) {
+	}
+
 	private static void dessiner(GuiGraphicsExtractor g, DeltaTracker temps) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (!EntitesConfig.affiche() || minecraft.player == null || minecraft.level == null) {
 			return;
 		}
-		Font police = minecraft.font;
+		// L'écran de placement dessine lui-même le panneau (qu'on y fait glisser).
+		if (minecraft.gui.screen() instanceof EcranPlacementEntites) {
+			return;
+		}
+		Panneau p = panneau();
+		dessinerPanneau(g, p, cadre(g.guiWidth(), g.guiHeight(), p), false);
+	}
+
+	public static Panneau panneau() {
+		Font police = Minecraft.getInstance().font;
 		List<Ligne> toutes = lignes();
 		int max = EntitesConfig.lignesMax();
 		List<Ligne> visibles = max > 0 && toutes.size() > max ? toutes.subList(0, max) : toutes;
@@ -208,10 +226,8 @@ public final class CompteurEntites {
 		for (Ligne l : toutes) {
 			total += l.nombre();
 		}
-
-		String titre = "Entités";
 		String totalTexte = String.valueOf(total);
-		int largeur = police.width(titre) + 12 + police.width(totalTexte);
+		int largeur = police.width(TITRE) + 12 + police.width(totalTexte);
 		List<String> noms = new ArrayList<>();
 		for (Ligne l : visibles) {
 			String nom = couper(police, l.nom(), LARGEUR_NOM_MAX);
@@ -229,54 +245,56 @@ public final class CompteurEntites {
 		int nbLignes = visibles.size() + (reste != null ? 1 : 0) + (vide != null ? 1 : 0);
 		int w = largeur + 2 * MARGE;
 		int h = MARGE + 11 + 3 + nbLignes * HAUTEUR_LIGNE + MARGE - 1;
+		return new Panneau(w, h, totalTexte, visibles, noms, reste, vide);
+	}
 
+	/** Où se trouve le panneau à l'écran avec la position et la taille enregistrées (4 px de marge aux bords). */
+	public static Cadre cadre(int largeurEcran, int hauteurEcran, Panneau p) {
 		float echelle = EntitesConfig.taille();
-		int wEcran = Math.round(w * echelle);
-		int hEcran = Math.round(h * echelle);
-		EntitesConfig.Coin coin = EntitesConfig.coin();
-		boolean gauche = coin == EntitesConfig.Coin.HAUT_GAUCHE || coin == EntitesConfig.Coin.BAS_GAUCHE;
-		boolean haut = coin == EntitesConfig.Coin.HAUT_GAUCHE || coin == EntitesConfig.Coin.HAUT_DROITE;
-		int x = gauche ? 4 : g.guiWidth() - wEcran - 4;
-		int y;
-		if (haut) {
-			// En haut à droite, on laisse la place aux icônes d'effets (potions, balises…).
-			y = !gauche && !minecraft.player.getActiveEffects().isEmpty() ? 54 : 4;
-		} else {
-			y = g.guiHeight() - hEcran - (gauche ? 50 : 4);
-		}
+		int w = Math.round(p.largeur() * echelle);
+		int h = Math.round(p.hauteur() * echelle);
+		int x = BORD_ECRAN + Math.round(EntitesConfig.x() * Math.max(0, largeurEcran - w - 2 * BORD_ECRAN));
+		int y = BORD_ECRAN + Math.round(EntitesConfig.y() * Math.max(0, hauteurEcran - h - 2 * BORD_ECRAN));
+		return new Cadre(x, y, w, h);
+	}
 
+	public static void dessinerPanneau(GuiGraphicsExtractor g, Panneau p, Cadre cadre, boolean surligne) {
+		Font police = Minecraft.getInstance().font;
+		int w = p.largeur();
+		int h = p.hauteur();
 		g.pose().pushMatrix();
-		g.pose().translate(x, y);
-		g.pose().scale(echelle, echelle);
+		g.pose().translate(cadre.x(), cadre.y());
+		g.pose().scale(EntitesConfig.taille(), EntitesConfig.taille());
 		// Panneau : fond translucide, coins arrondis, liseré bleu en haut.
+		int bord = surligne ? ACCENT : BORD;
 		g.fill(1, 1, w - 1, h - 1, FOND);
-		g.fill(1, 0, w - 1, 1, BORD);
-		g.fill(1, h - 1, w - 1, h, BORD);
-		g.fill(0, 1, 1, h - 1, BORD);
-		g.fill(w - 1, 1, w, h - 1, BORD);
+		g.fill(1, 0, w - 1, 1, bord);
+		g.fill(1, h - 1, w - 1, h, bord);
+		g.fill(0, 1, 1, h - 1, bord);
+		g.fill(w - 1, 1, w, h - 1, bord);
 		g.fill(3, 1, w - 3, 2, ACCENT);
 
 		int ty = MARGE;
-		g.text(police, titre, MARGE, ty, ACCENT);
-		g.text(police, totalTexte, w - MARGE - police.width(totalTexte), ty, 0xFFFFFFFF);
+		g.text(police, TITRE, MARGE, ty, ACCENT);
+		g.text(police, p.total(), w - MARGE - police.width(p.total()), ty, 0xFFFFFFFF);
 		ty += 11;
 		g.fill(MARGE, ty, w - MARGE, ty + 1, 0x30FFFFFF);
 		ty += 3;
-		for (int i = 0; i < visibles.size(); i++) {
-			Ligne l = visibles.get(i);
+		for (int i = 0; i < p.visibles().size(); i++) {
+			Ligne l = p.visibles().get(i);
 			dessinerIcone(g, l.type(), MARGE, ty);
 			int couleurNom = l.regle() == Regle.TOUJOURS ? 0xFFF2E6A7 : TEXTE;
-			g.text(police, noms.get(i), MARGE + 11, ty, couleurNom);
+			g.text(police, p.noms().get(i), MARGE + 11, ty, couleurNom);
 			String n = String.valueOf(l.nombre());
 			g.text(police, n, w - MARGE - police.width(n), ty, l.nombre() == 0 ? GRIS : couleur(l.type()));
 			ty += HAUTEUR_LIGNE;
 		}
-		if (reste != null) {
-			g.text(police, reste, MARGE, ty, GRIS);
+		if (p.reste() != null) {
+			g.text(police, p.reste(), MARGE, ty, GRIS);
 			ty += HAUTEUR_LIGNE;
 		}
-		if (vide != null) {
-			g.text(police, vide, MARGE, ty, GRIS);
+		if (p.vide() != null) {
+			g.text(police, p.vide(), MARGE, ty, GRIS);
 		}
 		g.pose().popMatrix();
 	}

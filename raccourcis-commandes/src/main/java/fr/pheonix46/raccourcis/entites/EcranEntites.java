@@ -51,8 +51,12 @@ public class EcranEntites extends EcranModerne {
 		option(0, 0, col, "Affichage : " + (EntitesConfig.affiche() ? "Oui" : "Non"),
 				"Afficher le compteur à l'écran (touche J par défaut, modifiable dans Contrôles).",
 				EntitesConfig::basculerAffichage);
-		option(1, 0, col, "Position : " + EntitesConfig.coin().nom,
-				"Coin de l'écran où s'affiche le compteur.", EntitesConfig::coinSuivant);
+		BoutonModerne position = BoutonModerne.texte(Component.literal("Position : " + EntitesConfig.nomPosition() + "…"), col,
+				b -> this.minecraft.gui.setScreen(new EcranPlacementEntites(this)));
+		position.setX(x0 + col + 4);
+		position.setY(HAUT);
+		position.setTooltip(Tooltip.create(Component.literal("Ouvrir l'écran de placement : faites glisser le compteur à la souris, molette pour la taille.")));
+		addRenderableWidget(position);
 		option(2, 0, col, "Portée : " + EntitesConfig.nomPortee(),
 				"Distance autour de vous. « Tout le chargé » = tout ce que le serveur vous envoie.",
 				EntitesConfig::porteeSuivante);

@@ -55,8 +55,9 @@ Un petit panneau, du même style que la barre, affiche les entités autour de vo
 
 - **Touche J** : afficher ou masquer (modifiable dans Options → Contrôles).
 - Onglet **Entités** des réglages, sans aucun nombre à taper :
-  - **Affichage** (Oui / Non), **Position** (un des 4 coins), **Portée** (16, 32, 64, 128 blocs ou tout le chargé) ;
+  - **Affichage** (Oui / Non), **Position** (placement libre, voir ci-dessous), **Portée** (16, 32, 64, 128 blocs ou tout le chargé) ;
   - **Compter** (créatures seulement, ou tout : objets au sol, chariots, flèches…), **Lignes** (5, 8, 12, 20 ou toutes), **Taille** (petite, normale, grande).
+- **Placement libre** : le bouton **Position** ouvre un écran sans flou où l'on **fait glisser** le compteur à la souris (il s'aimante aux bords et au centre) ; la **molette** sur le compteur change sa taille (50 % à 200 %) ; **Position d'origine** le remet en haut à gauche. La position est enregistrée en proportion de l'écran.
 - À la place des listes blanche et noire : une seule liste de toutes les entités, avec recherche. Pour chacune, un clic choisit :
   - **Auto** : affichée si présente ;
   - **Toujours** : épinglée en haut, même à 0 ;
@@ -79,12 +80,13 @@ Le tableau de droite (scoreboard) garde son contenu (lignes, couleurs et ordre e
 ## Installation
 
 1. Il faut **Fabric Loader 0.20.1+** et **Fabric API** pour 26.3.
-2. Copiez [`telechargement/raccourcis-commandes-1.5.0.jar`](telechargement/raccourcis-commandes-1.5.0.jar) dans le dossier `mods` de votre profil.
+2. Copiez [`telechargement/raccourcis-commandes-1.5.5.jar`](telechargement/raccourcis-commandes-1.5.5.jar) dans le dossier `mods` de votre profil.
 
 Le mod ne fait rien qu'on ne puisse taper soi-même dans le chat, mais vérifiez que le serveur autorise les mods clients.
 
 ## Versions
 
+- **1.5.5** : compteur d'entités déplaçable à la souris, taille à la molette.
 - **1.5.0** : un seul bouton réglages et un écran à onglets (aussi dans Mod Menu), opacité et lignes de la barre réglables, tous les écrans modernisés.
 - **1.4.0** : scoreboard restylé, placement libre à la souris, taille à la molette.
 - **1.3.0** : compteur d'entités à l'écran, avec réglages simplifiés et règles Auto / Toujours / Jamais.

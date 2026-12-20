@@ -49,7 +49,14 @@ public final class EntitesConfig {
 
 	private static final class Donnees {
 		boolean affiche = true;
+		/** Ancien réglage (versions 1.3 à 1.5) : sert seulement à reprendre la position si x et y sont absents. */
 		Coin coin = Coin.HAUT_GAUCHE;
+		/**
+		 * Position libre, en fraction de la place disponible : 0 = bord gauche (ou haut), 1 = bord droit (ou bas).
+		 * Ainsi le panneau reste au même endroit si la fenêtre change de taille.
+		 */
+		Float x;
+		Float y;
 		/** Rayon en blocs autour du joueur ; 0 = tout ce qui est chargé. */
 		int portee = 0;
 		/** Faux : seulement les créatures (mobs, animaux, joueurs). Vrai : aussi objets au sol, chariots, flèches… */
@@ -74,13 +81,47 @@ public final class EntitesConfig {
 		sauvegarder();
 	}
 
-	public static Coin coin() {
+	private static Coin coin() {
 		return donnees.coin == null ? Coin.HAUT_GAUCHE : donnees.coin;
 	}
 
-	public static void coinSuivant() {
-		donnees.coin = Coin.values()[(coin().ordinal() + 1) % Coin.values().length];
+	public static float x() {
+		if (donnees.x == null) {
+			return coin() == Coin.HAUT_DROITE || coin() == Coin.BAS_DROITE ? 1f : 0f;
+		}
+		return Math.max(0f, Math.min(1f, donnees.x));
+	}
+
+	public static float y() {
+		if (donnees.y == null) {
+			return coin() == Coin.BAS_GAUCHE || coin() == Coin.BAS_DROITE ? 1f : 0f;
+		}
+		return Math.max(0f, Math.min(1f, donnees.y));
+	}
+
+	public static void definirPosition(float x, float y) {
+		donnees.x = Math.max(0f, Math.min(1f, x));
+		donnees.y = Math.max(0f, Math.min(1f, y));
+	}
+
+	/** Position et taille de départ : en haut à gauche, taille normale. */
+	public static void positionParDefaut() {
+		donnees.x = 0f;
+		donnees.y = 0f;
+		donnees.taille = 1.0f;
 		sauvegarder();
+	}
+
+	/** Nom court de la position, pour le bouton des réglages. */
+	public static String nomPosition() {
+		float x = x();
+		float y = y();
+		String v = y < 0.2f ? "haut" : y > 0.8f ? "bas" : "milieu";
+		String h = x < 0.2f ? "gauche" : x > 0.8f ? "droite" : "centre";
+		if (v.equals("milieu") && h.equals("centre")) {
+			return "Centre";
+		}
+		return Character.toUpperCase(v.charAt(0)) + v.substring(1) + " " + h;
 	}
 
 	public static int portee() {
@@ -129,6 +170,10 @@ public final class EntitesConfig {
 			}
 		}
 		return Math.round(taille() * 100) + " %";
+	}
+
+	public static void definirTaille(float taille) {
+		donnees.taille = Math.round(Math.max(0.5f, Math.min(2f, taille)) * 20f) / 20f;
 	}
 
 	public static void tailleSuivante() {
