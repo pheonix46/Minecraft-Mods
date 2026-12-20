@@ -22,6 +22,7 @@ public class BoutonModerne extends Button {
 
 	private final ItemStack icone;
 	private boolean alerte;
+	private boolean selectionne;
 
 	public BoutonModerne(int x, int y, int largeur, int hauteur, Component texte, ItemStack icone, OnPress action) {
 		super(x, y, largeur, hauteur, texte, action, DEFAULT_NARRATION);
@@ -44,6 +45,11 @@ public class BoutonModerne extends Button {
 		this.alerte = alerte;
 	}
 
+	/** Onglet choisi : fond bleuté et trait bleu permanent. */
+	public void setSelectionne(boolean selectionne) {
+		this.selectionne = selectionne;
+	}
+
 	@Override
 	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		int x = getX();
@@ -52,12 +58,12 @@ public class BoutonModerne extends Button {
 		int h = getHeight();
 		boolean survol = this.active && isHoveredOrFocused();
 
-		int fond = !this.active ? FOND_INACTIF : survol ? FOND_SURVOL : FOND;
-		int bord = alerte ? ROUGE : survol ? ACCENT : BORD;
+		int fond = selectionne ? 0xF0223349 : !this.active ? FOND_INACTIF : survol ? FOND_SURVOL : FOND;
+		int bord = alerte ? ROUGE : survol || selectionne ? ACCENT : BORD;
 		Cadres.arrondi(graphics, x, y, w, h, fond, bord);
 		// Reflet discret en haut, et trait de couleur en bas au survol.
 		graphics.fill(x + 2, y + 1, x + w - 2, y + 2, 0x14FFFFFF);
-		if (survol || alerte) {
+		if (survol || alerte || selectionne) {
 			graphics.fill(x + 3, y + h - 2, x + w - 3, y + h - 1, alerte ? ROUGE : ACCENT);
 		}
 
@@ -65,7 +71,7 @@ public class BoutonModerne extends Button {
 		if (icone != null) {
 			graphics.item(icone, x + (w - 16) / 2, y + (h - 16) / 2 + decalage);
 		} else {
-			int couleur = !this.active ? 0xFF6A6F7A : survol ? 0xFFFFFFFF : 0xFFD8DEE9;
+			int couleur = !this.active ? 0xFF6A6F7A : survol || selectionne ? 0xFFFFFFFF : 0xFFD8DEE9;
 			graphics.centeredText(Minecraft.getInstance().font, getMessage(), x + w / 2, y + (h - 8) / 2 + decalage, couleur);
 		}
 	}

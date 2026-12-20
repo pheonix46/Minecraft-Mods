@@ -4,29 +4,29 @@ Mod **Fabric** côté client pour **Minecraft Java 26.3** : une barre de boutons
 
 ## Fonctionnement
 
-- La barre est présentée dans un cadre sombre aux coins arrondis ; chaque bouton affiche l'icône d'un bloc ou d'un objet du jeu et, au survol, son nom et sa commande.
+- La barre est présentée dans un cadre sombre aux coins arrondis (opacité réglable) ; chaque bouton affiche l'icône d'un bloc ou d'un objet du jeu et, au survol, son nom et sa commande. Sur plusieurs lignes, les lignes sont équilibrées.
 - Un texte qui commence par `/` est envoyé comme **commande** (`/craft`, `/hiver`…), tout autre texte comme **message de chat** (« GG! »).
 - Quand un raccourci de commande ouvre un menu (`/craft`, `/anvil`…), un bouton **← Inventaire** apparaît au-dessus : un clic ferme le menu et rouvre directement l'inventaire, sans passer par Échap puis la touche d'inventaire.
-- Le bouton **✎** au bout de la barre ouvre l'écran **Commandes de l'inventaire**, en jeu :
-  - ↑ ↓ pour réordonner, ✔ / ✘ pour afficher ou masquer, ✕ pour supprimer ;
-  - nom, commande ou message, et icône (identifiant d'objet, par exemple `minecraft:anvil`, avec aperçu ; **Tab** complète l'identifiant) ;
-  - **Ajouter** (24 commandes maximum), **Réinitialiser**, **Annuler**, **Terminé** ;
-  - en haut à gauche, la **vitesse du tri** (voir plus bas).
-- La liste est enregistrée dans `config/raccourcis.json`.
+- Le bouton **réglages** (un comparateur) au bout de la barre ouvre un seul écran pour tout le mod, avec des onglets :
+  - **Raccourcis** : ↑ ↓ pour réordonner, ✔ / ✘ pour afficher ou masquer, ✕ pour supprimer ; nom, commande ou message, et icône (identifiant d'objet, par exemple `minecraft:anvil`, avec aperçu ; **Tab** complète l'identifiant) ; **+ Ajouter** (24 commandes maximum), **Réinitialiser**, **Annuler**, **Terminé**. Enregistré en quittant l'onglet ; « Annuler » oublie les changements.
+  - **Barre et tri** : opacité du fond de la barre (invisible à opaque), boutons par ligne (Auto, 6, 8, 10, 12, 16), bouton « ← Inventaire » oui ou non, tri activé ou non et sa vitesse. Un aperçu de la barre montre l'effet tout de suite.
+  - **Entités** et **Scoreboard** : voir plus bas.
+- L'écran rouvre le dernier onglet utilisé.
 - Avec **Mod Menu**, le même écran s'ouvre depuis le bouton « Config » du mod.
+- Réglages enregistrés dans `config/raccourcis.json` (la liste) et `config/raccourcis-barre.json` (la barre).
 
 Commandes de départ : Établi `/craft`, Enclume `/anvil`, Tailleur de pierre `/stonecutter`, Hiver `/hiver`, GG!, Bienvenue!.
 
 ## Tri de l'inventaire et des coffres
 
-- **Inventaire** : bouton **⇅** dans la barre, juste avant le ✎. Trie les 27 cases principales (la barre d'action et l'armure ne bougent pas).
+- **Inventaire** : bouton **⇅** dans la barre, juste avant le bouton réglages. Trie les 27 cases principales (la barre d'action et l'armure ne bougent pas).
 - **Coffres** : bouton **⇅** à droite du coffre, pour les coffres (simples et doubles), coffres piégés, tonneaux, boîtes de Shulker et coffres de l'Ender **ouverts par clic droit sur le bloc**. Pas dans les menus de plugins ni avec `/ec`.
 - Le tri regroupe les piles incomplètes d'un même objet, puis range tout dans l'ordre, cases vides à la fin.
 - Pendant le tri le bouton devient **■** : cliquez pour arrêter.
 
 ### Prudence (anticheat)
 
-- Uniquement des clics normaux, à la vitesse choisie dans l'écran ✎ (bouton « Tri : … ») :
+- Uniquement des clics normaux, à la vitesse choisie dans les réglages (onglet « Barre et tri ») :
 
 | Vitesse | Clics par seconde |
 |---|---|
@@ -54,7 +54,7 @@ Commandes de départ : Établi `/craft`, Enclume `/anvil`, Tailleur de pierre `/
 Un petit panneau, du même style que la barre, affiche les entités autour de vous : l'œuf d'apparition, le nom et le nombre de chaque entité, les plus nombreuses en premier, avec le total en haut. La couleur du nombre indique la famille (rouge : hostile, vert : animal, bleu : aquatique, violet : chauve-souris, doré : joueur).
 
 - **Touche J** : afficher ou masquer (modifiable dans Options → Contrôles).
-- Bouton **longue-vue** dans la barre de l'inventaire : les réglages, sans aucun nombre à taper :
+- Onglet **Entités** des réglages, sans aucun nombre à taper :
   - **Affichage** (Oui / Non), **Position** (un des 4 coins), **Portée** (16, 32, 64, 128 blocs ou tout le chargé) ;
   - **Compter** (créatures seulement, ou tout : objets au sol, chariots, flèches…), **Lignes** (5, 8, 12, 20 ou toutes), **Taille** (petite, normale, grande).
 - À la place des listes blanche et noire : une seule liste de toutes les entités, avec recherche. Pour chacune, un clic choisit :
@@ -69,7 +69,7 @@ Le mod ne compte que les entités que le serveur envoie à votre jeu : la porté
 
 Le tableau de droite (scoreboard) garde son contenu (lignes, couleurs et ordre envoyés par le serveur), mais prend le style de la barre et se place où vous voulez.
 
-- Bouton **carte** dans la barre de l'inventaire : l'écran de placement, sans flou, avec le tableau à sa vraie place.
+- Onglet **Scoreboard** des réglages : l'écran de placement, sans flou, avec le tableau à sa vraie place.
   - **Glissez** le tableau à la souris : il s'aimante aux bords et au centre de l'écran.
   - **Molette** sur le tableau : taille de 50 % à 200 %.
   - **Style** : Moderne, D'origine (le tableau du jeu) ou Masqué ; **Fond** : léger, moyen ou fort ; **Nombres** : afficher ou masquer les nombres rouges ; **Position d'origine**.
@@ -79,12 +79,13 @@ Le tableau de droite (scoreboard) garde son contenu (lignes, couleurs et ordre e
 ## Installation
 
 1. Il faut **Fabric Loader 0.20.1+** et **Fabric API** pour 26.3.
-2. Copiez [`telechargement/raccourcis-commandes-1.4.0.jar`](telechargement/raccourcis-commandes-1.4.0.jar) dans le dossier `mods` de votre profil.
+2. Copiez [`telechargement/raccourcis-commandes-1.5.0.jar`](telechargement/raccourcis-commandes-1.5.0.jar) dans le dossier `mods` de votre profil.
 
 Le mod ne fait rien qu'on ne puisse taper soi-même dans le chat, mais vérifiez que le serveur autorise les mods clients.
 
 ## Versions
 
+- **1.5.0** : un seul bouton réglages et un écran à onglets (aussi dans Mod Menu), opacité et lignes de la barre réglables, tous les écrans modernisés.
 - **1.4.0** : scoreboard restylé, placement libre à la souris, taille à la molette.
 - **1.3.0** : compteur d'entités à l'écran, avec réglages simplifiés et règles Auto / Toujours / Jamais.
 - **1.2.0** : nouveau style (cadre et boutons modernes), bouton « ← Inventaire » après un raccourci, réglage de la vitesse du tri en jeu.

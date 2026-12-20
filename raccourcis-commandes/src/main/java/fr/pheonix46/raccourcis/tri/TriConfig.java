@@ -33,6 +33,11 @@ public final class TriConfig {
 		return donnees.active;
 	}
 
+	public static void basculerActive() {
+		donnees.active = !donnees.active;
+		sauvegarder();
+	}
+
 	public static int ticksEntreClics() {
 		return Math.max(1, Math.min(40, donnees.ticksEntreClics));
 	}

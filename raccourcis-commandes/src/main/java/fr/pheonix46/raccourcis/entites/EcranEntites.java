@@ -2,8 +2,9 @@ package fr.pheonix46.raccourcis.entites;
 
 import fr.pheonix46.raccourcis.entites.EntitesConfig.Regle;
 import fr.pheonix46.raccourcis.gui.BoutonModerne;
+import fr.pheonix46.raccourcis.gui.ChampModerne;
+import fr.pheonix46.raccourcis.gui.EcranModerne;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -22,14 +23,12 @@ import java.util.Locale;
  * entité est « Auto » (affichée si présente), « Toujours » (épinglée) ou « Jamais » (masquée).
  * Les changements s'appliquent tout de suite.
  */
-public class EcranEntites extends Screen {
+public class EcranEntites extends EcranModerne {
 	private static final int HAUTEUR_LIGNE = 20;
 	private static final int LARG_SEGMENT = 60;
-	private static final int ACCENT = 0xFF6CB6FF;
 	private static final int OR = 0xFFF2C94C;
 	private static final int ROUGE = 0xFFE0564F;
 
-	private final Screen parent;
 	private String recherche = "";
 	private List<EntityType<?>> entrees = new ArrayList<>();
 	private int defilement;
@@ -40,12 +39,11 @@ public class EcranEntites extends Screen {
 	private BoutonModerne remise;
 
 	public EcranEntites(Screen parent) {
-		super(Component.literal("Compteur d'entités"));
-		this.parent = parent;
+		super(Onglet.ENTITES, parent);
 	}
 
 	@Override
-	protected void init() {
+	protected void initContenu() {
 		largeur = Math.min(this.width - 20, 440);
 		x0 = (this.width - largeur) / 2;
 		int col = (largeur - 8) / 3;
@@ -66,7 +64,7 @@ public class EcranEntites extends Screen {
 		option(2, 1, col, "Taille : " + EntitesConfig.nomTaille(),
 				"Taille du panneau à l'écran.", EntitesConfig::tailleSuivante);
 
-		EditBox champ = new EditBox(this.font, x0, 82, largeur, 18, Component.literal("Rechercher"));
+		ChampModerne champ = new ChampModerne(x0, HAUT + 62, largeur, 18, Component.literal("Rechercher"));
 		champ.setHint(Component.literal("Rechercher une entité…"));
 		champ.setValue(recherche);
 		champ.setResponder(valeur -> {
@@ -76,7 +74,7 @@ public class EcranEntites extends Screen {
 		});
 		addRenderableWidget(champ);
 
-		hautListe = 106;
+		hautListe = HAUT + 88;
 		basListe = this.height - 32;
 
 		remise = BoutonModerne.texte(Component.literal("Tout remettre sur Auto"), 0, b -> {
@@ -88,10 +86,7 @@ public class EcranEntites extends Screen {
 		remise.active = EntitesConfig.nombreRegles() > 0;
 		addRenderableWidget(remise);
 
-		BoutonModerne termine = BoutonModerne.texte(Component.literal("Terminé"), 90, b -> onClose());
-		termine.setX(x0 + largeur - 90);
-		termine.setY(this.height - 26);
-		addRenderableWidget(termine);
+		boutonTermine(x0 + largeur - 90, this.height - 26, 90);
 
 		trier();
 	}
@@ -103,7 +98,7 @@ public class EcranEntites extends Screen {
 			rebuildWidgets();
 		});
 		bouton.setX(x0 + colonne * (largeurCol + 4));
-		bouton.setY(28 + ligne * 24);
+		bouton.setY(HAUT + ligne * 24);
 		bouton.setTooltip(Tooltip.create(Component.literal(aide)));
 		addRenderableWidget(bouton);
 	}
@@ -179,11 +174,8 @@ public class EcranEntites extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(g, mouseX, mouseY, partialTick);
-		g.centeredText(this.font, this.title, this.width / 2, 12, 0xFFFFFFFF);
-
 		// Panneau de la liste.
-		g.fill(x0, hautListe - 2, x0 + largeur, basListe + 2, 0xB00E1016);
-		g.fill(x0, hautListe - 2, x0 + largeur, hautListe - 1, ACCENT);
+		panneau(g, x0 - 1, hautListe - 3, largeur + 2, basListe - hautListe + 6);
 		g.enableScissor(x0, hautListe, x0 + largeur, basListe);
 		int visibles = lignesVisibles();
 		for (int i = 0; i < visibles + 1; i++) {
@@ -222,7 +214,7 @@ public class EcranEntites extends Screen {
 
 		String aide = "Auto : affichée si présente · Toujours : épinglée en haut · Jamais : masquée";
 		if (this.font.width(aide) <= largeur) {
-			g.centeredText(this.font, aide, this.width / 2, 72, 0xFF8A919C);
+			g.centeredText(this.font, aide, this.width / 2, HAUT + 50, 0xFF8A919C);
 		}
 	}
 
@@ -250,10 +242,5 @@ public class EcranEntites extends Screen {
 		g.fill(x, y + h - 1, x + 3 * LARG_SEGMENT, y + h, 0xFF3A404D);
 		g.fill(x, y, x + 1, y + h, 0xFF3A404D);
 		g.fill(x + 3 * LARG_SEGMENT - 1, y, x + 3 * LARG_SEGMENT, y + h, 0xFF3A404D);
-	}
-
-	@Override
-	public void onClose() {
-		this.minecraft.gui.setScreen(parent);
 	}
 }

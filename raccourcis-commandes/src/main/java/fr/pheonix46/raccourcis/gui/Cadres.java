@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
  * C'est un élément d'écran inerte : il ne reçoit ni clic ni focus.
  */
 public class Cadres extends AbstractWidget {
-	private static final int FOND = 0xD80E1016;
 	private static final int BORD = 0xFF2C313C;
 	private static final int OMBRE = 0x50000000;
 
@@ -36,7 +35,7 @@ public class Cadres extends AbstractWidget {
 	}
 
 	/** Rectangle à coins arrondis (un pixel coupé à chaque coin) avec une bordure. */
-	static void arrondi(GuiGraphicsExtractor g, int x, int y, int w, int h, int fond, int bord) {
+	public static void arrondi(GuiGraphicsExtractor g, int x, int y, int w, int h, int fond, int bord) {
 		g.fill(x + 1, y + 1, x + w - 1, y + h - 1, fond);
 		g.fill(x + 1, y, x + w - 1, y + 1, bord);
 		g.fill(x + 1, y + h - 1, x + w - 1, y + h, bord);
@@ -53,11 +52,15 @@ public class Cadres extends AbstractWidget {
 		if (w <= 0 || h <= 0) {
 			return;
 		}
-		// Ombre portée, panneau, puis liseré bleu en haut.
-		g.fill(x + 2, y + h, x + w, y + h + 2, OMBRE);
-		g.fill(x + w, y + 2, x + w + 2, y + h, OMBRE);
-		arrondi(g, x, y, w, h, FOND, BORD);
-		g.fill(x + 3, y + 1, x + w - 3, y + 2, BoutonModerne.ACCENT);
+		// Ombre portée, panneau (opacité réglable), puis liseré bleu en haut.
+		int alpha = BarreConfig.opacite().alpha;
+		if (alpha > 0) {
+			g.fill(x + 2, y + h, x + w, y + h + 2, (OMBRE >>> 24) * alpha / 255 << 24);
+			g.fill(x + w, y + 2, x + w + 2, y + h, (OMBRE >>> 24) * alpha / 255 << 24);
+			int bord = (alpha << 24) | (BORD & 0xFFFFFF);
+			arrondi(g, x, y, w, h, (alpha << 24) | 0x0E1016, bord);
+			g.fill(x + 3, y + 1, x + w - 3, y + 2, BoutonModerne.ACCENT);
+		}
 		if (separateurX >= 0) {
 			g.fill(separateurX, separateurY + 3, separateurX + 1, separateurY + BoutonModerne.TAILLE - 3, 0xFF3A404D);
 		}

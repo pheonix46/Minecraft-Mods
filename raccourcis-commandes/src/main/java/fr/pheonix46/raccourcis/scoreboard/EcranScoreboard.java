@@ -2,6 +2,7 @@ package fr.pheonix46.raccourcis.scoreboard;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import fr.pheonix46.raccourcis.gui.BoutonModerne;
+import fr.pheonix46.raccourcis.gui.EcranModerne;
 import fr.pheonix46.raccourcis.scoreboard.ScoreboardModerne.Cadre;
 import fr.pheonix46.raccourcis.scoreboard.ScoreboardModerne.Contenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -17,11 +18,9 @@ import java.util.List;
  * Réglages du scoreboard et placement libre : on fait glisser le tableau à la souris
  * (il s'aimante aux bords et au centre), la molette change sa taille.
  */
-public class EcranScoreboard extends Screen {
+public class EcranScoreboard extends EcranModerne {
 	private static final int AIMANT = 6;
-	private static final int ACCENT = 0xFF6CB6FF;
 
-	private final Screen parent;
 	private boolean glisse;
 	private double decalX;
 	private double decalY;
@@ -29,12 +28,11 @@ public class EcranScoreboard extends Screen {
 	private boolean guideH;
 
 	public EcranScoreboard(Screen parent) {
-		super(Component.literal("Scoreboard"));
-		this.parent = parent;
+		super(Onglet.SCOREBOARD, parent);
 	}
 
 	@Override
-	protected void init() {
+	protected void initContenu() {
 		List<BoutonModerne> barre = new ArrayList<>();
 		barre.add(option("Style : " + ScoreboardConfig.style().nom,
 				"Moderne : le style de la barre, placement libre.\nD'origine : le tableau normal du jeu.\nMasqué : aucun tableau.",
@@ -56,7 +54,7 @@ public class EcranScoreboard extends Screen {
 		int x = (this.width - total) / 2;
 		for (BoutonModerne b : barre) {
 			b.setX(x);
-			b.setY(6);
+			b.setY(HAUT);
 			x += b.getWidth() + 4;
 			addRenderableWidget(b);
 		}
@@ -87,8 +85,8 @@ public class EcranScoreboard extends Screen {
 
 	/** Pas de flou : on voit le jeu, pour placer le tableau au bon endroit. */
 	@Override
-	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-		g.fill(0, 0, this.width, this.height, 0x30000000);
+	protected boolean fondNet() {
+		return true;
 	}
 
 	@Override
@@ -196,8 +194,7 @@ public class EcranScoreboard extends Screen {
 	}
 
 	@Override
-	public void onClose() {
+	protected void enregistrer() {
 		ScoreboardConfig.sauvegarder();
-		this.minecraft.gui.setScreen(parent);
 	}
 }

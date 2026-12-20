@@ -1,14 +1,14 @@
 package fr.pheonix46.raccourcis;
 
 import fr.pheonix46.raccourcis.entites.CompteurEntites;
-import fr.pheonix46.raccourcis.entites.EcranEntites;
 import fr.pheonix46.raccourcis.entites.EntitesConfig;
 import fr.pheonix46.raccourcis.gui.BoutonModerne;
-import fr.pheonix46.raccourcis.scoreboard.EcranScoreboard;
 import fr.pheonix46.raccourcis.scoreboard.ScoreboardConfig;
 import fr.pheonix46.raccourcis.scoreboard.ScoreboardModerne;
 import fr.pheonix46.raccourcis.gui.Cadres;
-import fr.pheonix46.raccourcis.gui.EcranConfiguration;
+import fr.pheonix46.raccourcis.gui.BarreConfig;
+import fr.pheonix46.raccourcis.gui.BarreRaccourcis;
+import fr.pheonix46.raccourcis.gui.EcranModerne;
 import fr.pheonix46.raccourcis.mixin.AbstractContainerScreenAccessor;
 import fr.pheonix46.raccourcis.tri.TriConfig;
 import fr.pheonix46.raccourcis.tri.Trieur;
@@ -38,10 +38,6 @@ public class RaccourcisClient implements ClientModInitializer {
 	public static final String MOD_ID = "raccourcis";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	private static final int ESPACE = 3;
-	private static final int ECART_OUTILS = 7;
-	private static final int MARGE_CADRE = 4;
-	private static final int PAR_LIGNE = 12;
 	/** Délai pendant lequel un menu qui s'ouvre est considéré comme ouvert par un raccourci. */
 	private static final long DELAI_RACCOURCI_MS = 4000;
 
@@ -52,6 +48,7 @@ public class RaccourcisClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		RaccourcisConfig.charger();
+		BarreConfig.charger();
 		TriConfig.charger();
 		Trieur.enregistrer();
 		EntitesConfig.charger();
@@ -74,7 +71,7 @@ public class RaccourcisClient implements ClientModInitializer {
 			ajouterTriCoffre(minecraft, menu);
 		}
 		boolean ouvertParRaccourci = System.currentTimeMillis() - derniereCommande <= DELAI_RACCOURCI_MS;
-		if (ouvertParRaccourci || ecran == ecranDuRaccourci) {
+		if (BarreConfig.retour() && (ouvertParRaccourci || ecran == ecranDuRaccourci)) {
 			derniereCommande = 0;
 			ecranDuRaccourci = ecran;
 			ajouterRetour(minecraft, menu);
@@ -101,20 +98,10 @@ public class RaccourcisClient implements ClientModInitializer {
 		if (tri != null) {
 			boutons.add(tri);
 		}
-		BoutonModerne entites = BoutonModerne.icone(new ItemStack(Items.SPYGLASS), Component.literal("Compteur d'entités"),
-				b -> minecraft.gui.setScreen(new EcranEntites(inventaire)));
-		entites.setTooltip(Tooltip.create(Component.literal("Compteur d'entités")
-				.append(Component.literal("\nRéglages et entités à afficher ou masquer (touche J : afficher/masquer)")
-						.withStyle(ChatFormatting.GRAY))));
-		boutons.add(entites);
-		BoutonModerne scoreboard = BoutonModerne.icone(new ItemStack(Items.MAP), Component.literal("Scoreboard"),
-				b -> minecraft.gui.setScreen(new EcranScoreboard(inventaire)));
-		scoreboard.setTooltip(Tooltip.create(Component.literal("Scoreboard")
-				.append(Component.literal("\nStyle et placement libre du tableau de droite").withStyle(ChatFormatting.GRAY))));
-		boutons.add(scoreboard);
-		BoutonModerne reglages = BoutonModerne.texte(Component.literal("✎"), BoutonModerne.TAILLE,
-				b -> minecraft.gui.setScreen(new EcranConfiguration(inventaire)));
-		reglages.setTooltip(Tooltip.create(Component.literal("Modifier les raccourcis et la vitesse du tri")));
+		BoutonModerne reglages = BoutonModerne.icone(new ItemStack(Items.COMPARATOR), Component.literal("Réglages"),
+				b -> minecraft.gui.setScreen(EcranModerne.ouvrir(inventaire)));
+		reglages.setTooltip(Tooltip.create(Component.literal("Réglages")
+				.append(Component.literal("\nRaccourcis, barre, tri, compteur d'entités et scoreboard").withStyle(ChatFormatting.GRAY))));
 		boutons.add(reglages);
 
 		Cadres cadre = new Cadres();
@@ -191,47 +178,11 @@ public class RaccourcisClient implements ClientModInitializer {
 		minecraft.gui.setScreen(new InventoryScreen(joueur));
 	}
 
-	/**
-	 * Centre la barre au-dessus du panneau d'inventaire, sur plusieurs lignes s'il y a beaucoup
-	 * de boutons ; un petit séparateur isole les outils (tri, réglages) des raccourcis.
-	 */
+	/** Centre la barre au-dessus du panneau d'inventaire. */
 	private static void placer(InventoryScreen inventaire, Cadres cadre, List<AbstractWidget> boutons, int premierOutil) {
 		AbstractContainerScreenAccessor acces = (AbstractContainerScreenAccessor) inventaire;
 		int centre = acces.raccourcis$getLeftPos() + acces.raccourcis$getImageWidth() / 2;
-		int haut = acces.raccourcis$getTopPos();
-		int pas = BoutonModerne.TAILLE + ESPACE;
-		int total = boutons.size();
-		int lignes = (total + PAR_LIGNE - 1) / PAR_LIGNE;
-		int gauche = Integer.MAX_VALUE;
-		int droite = Integer.MIN_VALUE;
-		int sommet = Integer.MAX_VALUE;
-		int fond = Integer.MIN_VALUE;
-		cadre.separateur(-1, 0);
-		for (int ligne = 0; ligne < lignes; ligne++) {
-			int debutLigne = ligne * PAR_LIGNE;
-			int finLigne = Math.min(total, debutLigne + PAR_LIGNE);
-			boolean ecart = premierOutil > debutLigne && premierOutil < finLigne;
-			int largeurLigne = (finLigne - debutLigne) * pas - ESPACE + (ecart ? ECART_OUTILS : 0);
-			int x = centre - largeurLigne / 2;
-			int y = haut - MARGE_CADRE - 3 - (lignes - ligne) * pas + ESPACE;
-			for (int i = debutLigne; i < finLigne; i++) {
-				if (ecart && i == premierOutil) {
-					cadre.separateur(x - ESPACE + (ECART_OUTILS + ESPACE) / 2, y);
-					x += ECART_OUTILS;
-				}
-				AbstractWidget bouton = boutons.get(i);
-				bouton.setX(x);
-				bouton.setY(y);
-				x += pas;
-				gauche = Math.min(gauche, bouton.getX());
-				droite = Math.max(droite, bouton.getRight());
-				sommet = Math.min(sommet, bouton.getY());
-				fond = Math.max(fond, bouton.getBottom());
-			}
-		}
-		if (total > 0) {
-			cadre.entourer(gauche, sommet, droite, fond, MARGE_CADRE);
-		}
+		BarreRaccourcis.placer(centre, acces.raccourcis$getTopPos(), cadre, boutons, premierOutil);
 	}
 
 	/** « /commande » est envoyée comme une commande, tout le reste comme un message dans le chat. */

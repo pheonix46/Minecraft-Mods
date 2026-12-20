@@ -2,12 +2,12 @@ package fr.pheonix46.raccourcis;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
-import fr.pheonix46.raccourcis.gui.EcranConfiguration;
+import fr.pheonix46.raccourcis.gui.EcranModerne;
 
-/** Bouton « Config » dans la liste des mods de Mod Menu. */
+/** Bouton « Config » de Mod Menu : les mêmes réglages que le bouton réglages de l'inventaire. */
 public class ModMenuIntegration implements ModMenuApi {
 	@Override
 	public ConfigScreenFactory<?> getModConfigScreenFactory() {
-		return EcranConfiguration::new;
+		return EcranModerne::ouvrir;
 	}
 }
