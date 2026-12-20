@@ -1,0 +1,9 @@
+{
+	"required": true,
+	"package": "fr.pheonix46.raccourcis.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["AbstractContainerScreenAccessor"],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

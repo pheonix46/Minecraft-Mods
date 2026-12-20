@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "raccourcis",
+	"version": "${version}",
+	"name": "Raccourcis de commandes",
+	"description": "Une barre de boutons au-dessus de l'inventaire pour lancer vos commandes de serveur (ou envoyer un message) en un clic. Configurable en jeu.",
+	"authors": ["pheonix46"],
+	"license": "MIT",
+	"icon": "assets/raccourcis/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["fr.pheonix46.raccourcis.RaccourcisClient"],
+		"modmenu": ["fr.pheonix46.raccourcis.ModMenuIntegration"]
+	},
+	"mixins": ["raccourcis.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
