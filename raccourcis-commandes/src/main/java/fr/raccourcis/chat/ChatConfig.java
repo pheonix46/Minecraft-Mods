@@ -26,6 +26,14 @@ public final class ChatConfig {
 		int historique = 500;
 		/** Ctrl + clic sur une ligne du chat la copie dans le presse-papier. */
 		boolean copier = true;
+		/** Enregistrer le chat dans des fichiers texte (désactivé par défaut). */
+		boolean enregistrer = false;
+		/** Inclure les messages privés (/msg) dans les fichiers. */
+		boolean prives = false;
+		/** Jours de conservation des fichiers ; 0 = toujours. */
+		int conservationJours = 30;
+		/** Taille maximale du dossier des logs, en Mo. */
+		int tailleMaxMo = 50;
 	}
 
 	private static Donnees donnees = new Donnees();
@@ -73,6 +81,54 @@ public final class ChatConfig {
 		sauvegarder();
 	}
 
+	/** Durées de conservation proposées, en jours (0 = toujours). */
+	public static final int[] CONSERVATIONS = {7, 30, 90, 0};
+	public static final int[] TAILLES_MO = {10, 50, 200};
+
+	public static boolean enregistrer() {
+		return donnees.enregistrer;
+	}
+
+	public static void basculerEnregistrer() {
+		donnees.enregistrer = !donnees.enregistrer;
+		sauvegarder();
+	}
+
+	public static boolean prives() {
+		return donnees.prives;
+	}
+
+	public static void basculerPrives() {
+		donnees.prives = !donnees.prives;
+		sauvegarder();
+	}
+
+	public static int conservationJours() {
+		return donnees.conservationJours;
+	}
+
+	public static void conservationSuivante() {
+		int i = 0;
+		while (i < CONSERVATIONS.length && CONSERVATIONS[i] != donnees.conservationJours) {
+			i++;
+		}
+		donnees.conservationJours = CONSERVATIONS[(i + 1) % CONSERVATIONS.length];
+		sauvegarder();
+	}
+
+	public static int tailleMaxMo() {
+		return donnees.tailleMaxMo;
+	}
+
+	public static void tailleSuivante() {
+		int i = 0;
+		while (i < TAILLES_MO.length && TAILLES_MO[i] != donnees.tailleMaxMo) {
+			i++;
+		}
+		donnees.tailleMaxMo = TAILLES_MO[(i + 1) % TAILLES_MO.length];
+		sauvegarder();
+	}
+
 	public static void charger() {
 		if (!Files.exists(FICHIER)) {
 			sauvegarder();
@@ -82,6 +138,8 @@ public final class ChatConfig {
 			Donnees lues = GSON.fromJson(lecteur, Donnees.class);
 			if (lues != null) {
 				lues.historique = Math.max(100, Math.min(1000, lues.historique));
+				lues.tailleMaxMo = Math.max(1, Math.min(2000, lues.tailleMaxMo));
+				lues.conservationJours = Math.max(0, lues.conservationJours);
 				donnees = lues;
 			}
 		} catch (Exception e) {

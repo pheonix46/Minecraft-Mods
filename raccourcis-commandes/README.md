@@ -72,6 +72,7 @@ Onglet **Chat** des réglages, chaque fonction s'active séparément ; tout se p
 - **Messages répétés** regroupés en une ligne : « (x2) », « (x3) »…
 - **Historique** de 100, 300, 500 (par défaut) ou 1000 lignes, au lieu de 100.
 - **Ctrl + clic** sur une ligne du chat : elle est copiée dans le presse-papier, sans l'heure.
+- **Enregistrement** (désactivé par défaut) : les messages reçus sont écrits en texte brut, un fichier par jour, dans `config/raccourcis-commandes/logs/<serveur>/aaaa-mm-jj.txt` (dossier `solo` hors serveur), une ligne `[14:32:05] <Pseudo> message` par message. Les messages privés (`/msg`) sont exclus, sauf si l'option est activée ; les messages privés d'un serveur qui utilise un autre format que celui du jeu peuvent être enregistrés. Réglages : conservation de 7, 30, 90 jours ou toujours, taille maximale de 10, 50 ou 200 Mo, boutons « Ouvrir le dossier » et « Vider les logs » (avec confirmation). La purge se fait au lancement et ne touche que les fichiers dont le nom est une date. Les fichiers sont en clair sur votre disque et rien n'est envoyé : vérifiez la règle du serveur avant de l'activer.
 - Réglages dans `config/raccourcis-commandes/chat.json`.
 - **Mémoire du coffre de l'Ender** : à chaque fermeture d'un coffre de l'Ender, son contenu est noté (pour chaque serveur et chaque monde). Au survol d'un coffre de l'Ender dans l'inventaire, une grille montre ce dernier contenu connu, avec depuis quand (« Vu il y a 5 min »). Enregistré dans `config/raccourcis-commandes/ender.json`.
 
@@ -129,13 +130,14 @@ Le tableau de droite (scoreboard) garde son contenu (lignes, couleurs et ordre e
 ## Installation
 
 1. Il faut **Fabric Loader 0.20.1+** et **Fabric API** pour 26.3.
-2. Copiez [`telechargement/raccourcis-1.10.1-fabric-26.3.jar`](telechargement/raccourcis-1.10.1-fabric-26.3.jar) dans le dossier `mods` de votre profil (retirez l'ancienne version du mod s'il y en a une).
+2. Copiez [`telechargement/raccourcis-1.11.0-fabric-26.3.jar`](telechargement/raccourcis-1.11.0-fabric-26.3.jar) dans le dossier `mods` de votre profil (retirez l'ancienne version du mod s'il y en a une).
 3. Facultatif, pour le navigateur : ajoutez aussi [MCEF Modern](https://modrinth.com/mod/mcef-modern) 0.3.4+ pour 26.3 au dossier `mods`.
 
 Le mod ne fait rien qu'on ne puisse taper soi-même dans le chat, mais vérifiez que le serveur autorise les mods clients.
 
 ## Versions
 
+- **1.11.0** : enregistrement du chat dans des fichiers texte par jour (désactivé par défaut), avec conservation et taille maximale réglables, messages privés exclus par défaut.
 - **1.10.1** : toute la configuration est rangée dans un seul dossier, `config/raccourcis-commandes/` (un fichier par fonction). Les anciens fichiers `config/raccourcis-*.json` sont déplacés automatiquement au premier lancement : copie, vérification, puis suppression de l'ancien seulement si la copie est identique.
 - **1.10.0** : chat amélioré (heure, messages répétés regroupés, historique plus long, Ctrl + clic pour copier) et anti-perte des objets verrouillés (Q, lâcher hors de l'inventaire, shift-clic en option).
 - **1.9.1** : le cadenas des cases verrouillées passe en haut à gauche, à cheval sur le bord de la case, pour ne plus cacher la barre d'usure des outils ; le fichier s'appelle désormais `raccourcis-<version>-fabric-<version de Minecraft>.jar`.

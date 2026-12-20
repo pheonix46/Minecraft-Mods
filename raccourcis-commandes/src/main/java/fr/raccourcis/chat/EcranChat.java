@@ -5,6 +5,7 @@ import fr.raccourcis.gui.BoutonModerne;
 import fr.raccourcis.gui.EcranModerne;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -42,6 +43,39 @@ public class EcranChat extends EcranModerne {
 				Component.literal(Langue.t("Chat ouvert, Ctrl + clic gauche sur une ligne : son texte est copié dans le presse-papier (sans l'heure).",
 						"With the chat open, Ctrl + left click on a line copies its text to the clipboard (without the time).")),
 				ChatConfig::basculerCopier);
+		y = HAUT + 108;
+		option(0, y, col, Langue.t("Enregistrer le chat : ", "Save the chat: ") + ouiNon(ChatConfig.enregistrer()),
+				Component.literal(Langue.t("Écrit les messages reçus dans un fichier texte par jour, dans config/raccourcis-commandes/logs/. Rien n'est envoyé : tout reste sur votre disque.",
+						"Writes received messages to one text file per day in config/raccourcis-commandes/logs/. Nothing is sent: it all stays on your disk.")),
+				ChatConfig::basculerEnregistrer);
+		option(1, y, col, Langue.t("Messages privés : ", "Private messages: ") + ouiNon(ChatConfig.prives()),
+				Component.literal(Langue.t("Inclure les messages privés (/msg) dans les fichiers. Désactivé par défaut.",
+						"Include private messages (/msg) in the files. Off by default.")), ChatConfig::basculerPrives);
+		y += 24;
+		int jours = ChatConfig.conservationJours();
+		option(0, y, col, Langue.t("Conserver : ", "Keep: ") + (jours == 0 ? Langue.t("toujours", "forever") : jours + Langue.t(" jours", " days")),
+				Component.literal(Langue.t("Les fichiers plus vieux sont supprimés au lancement du jeu (uniquement dans le dossier des logs).",
+						"Older files are deleted when the game starts (only inside the logs folder).")), ChatConfig::conservationSuivante);
+		option(1, y, col, Langue.t("Taille maximale : ", "Maximum size: ") + ChatConfig.tailleMaxMo() + " Mo",
+				Component.literal(Langue.t("Au-delà, les fichiers les plus anciens sont supprimés au lancement.",
+						"Beyond that, the oldest files are deleted at launch.")), ChatConfig::tailleSuivante);
+		y += 24;
+		BoutonModerne ouvrir = BoutonModerne.texte(Component.literal(Langue.t("Ouvrir le dossier des logs", "Open the logs folder")), col, b -> JournalChat.ouvrirDossier());
+		ouvrir.setX(x0);
+		ouvrir.setY(y);
+		addRenderableWidget(ouvrir);
+		BoutonModerne vider = BoutonModerne.texte(Component.literal(Langue.t("Vider les logs", "Clear the logs")), col, b -> this.minecraft.gui.setScreen(
+				new ConfirmScreen(ok -> {
+					if (ok) {
+						JournalChat.vider();
+					}
+					this.minecraft.gui.setScreen(this);
+				}, Component.literal(Langue.t("Vider les logs du chat ?", "Clear the chat logs?")),
+						Component.literal(Langue.t("Tous les fichiers du dossier des logs seront supprimés. C'est définitif.",
+								"All files in the logs folder will be deleted. This cannot be undone.")))));
+		vider.setX(x0 + col + 4);
+		vider.setY(y);
+		addRenderableWidget(vider);
 		boutonTermine(x0 + largeur - 90, this.height - 30, 90);
 	}
 
@@ -64,5 +98,8 @@ public class EcranChat extends EcranModerne {
 				"Everything happens in your game: the server and other players see nothing different."), x0, HAUT + 66, GRIS);
 		g.text(this.font, Langue.t("Les réglages s'appliquent aux nouveaux messages.", "Settings apply to new messages."),
 				x0, HAUT + 78, GRIS);
+		section(g, Langue.t("Enregistrement du chat", "Chat logging"), x0, HAUT + 94);
+		g.text(this.font, Langue.t("Taille actuelle des logs : ", "Current size of the logs: ")
+				+ String.format("%.1f Mo", JournalChat.tailleTotale() / 1048576.0), x0, HAUT + 184, GRIS);
 	}
 }

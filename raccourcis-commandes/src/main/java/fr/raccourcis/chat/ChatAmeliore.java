@@ -37,6 +37,7 @@ public final class ChatAmeliore {
 	 * et le nouveau porte « (x2) », « (x3) »… Renvoie le texte à afficher, avec l'heure devant.
 	 */
 	public static Component preparer(List<GuiMessage> messages, List<GuiMessage.Line> lignes, Component contenu) {
+		JournalChat.enregistrer(contenu);
 		String texte = contenu.getString();
 		int fois = 1;
 		if (ChatConfig.regrouper() && dernier != null && texte.equals(dernierTexte)

@@ -67,6 +67,7 @@ public class RaccourcisClient implements ClientModInitializer {
 		MemoireEnder.charger();
 		Navigateur.enregistrer();
 		fr.raccourcis.chat.ChatConfig.charger();
+		fr.raccourcis.chat.JournalChat.purger();
 		EntitesConfig.charger();
 		CompteurEntites.enregistrer();
 		ScoreboardConfig.charger();
