@@ -1,8 +1,8 @@
 {
 	"required": true,
-	"package": "fr.pheonix46.raccourcis.mixin",
+	"package": "fr.raccourcis.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["AbstractContainerScreenAccessor"],
+	"client": ["AbstractContainerScreenAccessor", "GuiGraphicsExtractorMixin", "ItemContainerContentsMixin", "ItemMixin"],
 	"injectors": {
 		"defaultRequire": 1
 	}

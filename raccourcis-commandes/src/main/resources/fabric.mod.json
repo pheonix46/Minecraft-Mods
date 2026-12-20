@@ -4,13 +4,12 @@
 	"version": "${version}",
 	"name": "Raccourcis de commandes",
 	"description": "Une barre de boutons au-dessus de l'inventaire pour lancer vos commandes de serveur (ou envoyer un message) en un clic, un tri prudent des coffres et de l'inventaire, un compteur d'entités à l'écran et un scoreboard restylé à placer librement. Configurable en jeu.",
-	"authors": ["pheonix46"],
 	"license": "MIT",
 	"icon": "assets/raccourcis/icon.png",
 	"environment": "client",
 	"entrypoints": {
-		"client": ["fr.pheonix46.raccourcis.RaccourcisClient"],
-		"modmenu": ["fr.pheonix46.raccourcis.ModMenuIntegration"]
+		"client": ["fr.raccourcis.RaccourcisClient"],
+		"modmenu": ["fr.raccourcis.ModMenuIntegration"]
 	},
 	"mixins": ["raccourcis.mixins.json"],
 	"depends": {

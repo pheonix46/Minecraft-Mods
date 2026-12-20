@@ -22,6 +22,7 @@ Commandes de départ : Établi `/craft`, Enclume `/anvil`, Tailleur de pierre `/
 - **Inventaire** : bouton **⇅** dans la barre, juste avant le bouton réglages. Trie les 27 cases principales (la barre d'action et l'armure ne bougent pas).
 - **Coffres** : bouton **⇅** à droite du coffre, pour les coffres (simples et doubles), coffres piégés, tonneaux, boîtes de Shulker et coffres de l'Ender **ouverts par clic droit sur le bloc**. Pas dans les menus de plugins ni avec `/ec`.
 - Le tri regroupe les piles incomplètes d'un même objet, puis range tout dans l'ordre, cases vides à la fin.
+- **Boîtes de Shulker** : rangées ensemble, celles qui contiennent le même objet principal côte à côte, puis par couleur, les vides à la fin (réglage « Shulker : par contenu / par couleur »). Le contenu d'une Shulker rangée dans un coffre ne peut pas être trié (le jeu ne permet pas de l'ouvrir là) ; posée et ouverte, elle a son bouton ⇅.
 - Pendant le tri le bouton devient **■** : cliquez pour arrêter.
 
 ### Prudence (anticheat)
@@ -48,6 +49,12 @@ Commandes de départ : Établi `/craft`, Enclume `/anvil`, Tailleur de pierre `/
 ```
 
 `ticksEntreClics` est le nombre de ticks entre deux clics (le bouton de vitesse le modifie) ; vous pouvez aussi l'éditer à la main, ou mettez `"active": false` pour retirer les boutons de tri. Testez d'abord sur un coffre sans importance.
+
+## Aperçu des boîtes de Shulker
+
+- Au survol d'une boîte de Shulker, une **grille** montre son contenu (icônes et quantités, à leur place), à la place de la liste de texte du jeu.
+- La grille et le cadre de l'infobulle prennent la **couleur de la boîte**.
+- Réglage « Aperçu des Shulker : Oui / Non » dans l'onglet Barre et tri.
 
 ## Compteur d'entités
 
@@ -80,12 +87,13 @@ Le tableau de droite (scoreboard) garde son contenu (lignes, couleurs et ordre e
 ## Installation
 
 1. Il faut **Fabric Loader 0.20.1+** et **Fabric API** pour 26.3.
-2. Copiez [`telechargement/raccourcis-commandes-1.5.5.jar`](telechargement/raccourcis-commandes-1.5.5.jar) dans le dossier `mods` de votre profil.
+2. Copiez [`telechargement/raccourcis-commandes-1.6.0.jar`](telechargement/raccourcis-commandes-1.6.0.jar) dans le dossier `mods` de votre profil.
 
 Le mod ne fait rien qu'on ne puisse taper soi-même dans le chat, mais vérifiez que le serveur autorise les mods clients.
 
 ## Versions
 
+- **1.6.0** : boîtes de Shulker triées par contenu, aperçu du contenu en grille aux couleurs de la boîte.
 - **1.5.5** : compteur d'entités déplaçable à la souris, taille à la molette.
 - **1.5.0** : un seul bouton réglages et un écran à onglets (aussi dans Mod Menu), opacité et lignes de la barre réglables, tous les écrans modernisés.
 - **1.4.0** : scoreboard restylé, placement libre à la souris, taille à la molette.
