@@ -65,6 +65,13 @@ public class EcranBarre extends EcranModerne {
 		vitesse.setAlerte(ticks <= 1);
 		vitesse.active = TriConfig.active();
 		y += 24;
+		option(0, y, col, Langue.t("Cases verrouillées anti-jet : ", "Locked slots can't drop: ") + (TriConfig.antiJet() ? Langue.t("Oui", "Yes") : Langue.t("Non", "No")),
+				Component.literal(Langue.t("L'objet d'une case verrouillée (touche V) ne peut pas être jeté : touche Q, ou lâché hors de l'inventaire.",
+						"The item in a locked slot (V key) can't be dropped: Q key, or released outside the inventory.")), TriConfig::basculerAntiJet);
+		option(1, y, col, Langue.t("Bloquer le shift-clic : ", "Block shift-click: ") + (TriConfig.bloquerTransfert() ? Langue.t("Oui", "Yes") : Langue.t("Non", "No")),
+				Component.literal(Langue.t("Oui : une case verrouillée ne part pas non plus vers un coffre ou un menu du serveur (shift-clic, touches 1-9), par exemple un menu de vente.",
+						"Yes: a locked slot doesn't go to a chest or a server menu either (shift-click, 1-9 keys), for example a sell menu.")), TriConfig::basculerBloquerTransfert);
+		y += 24;
 
 		yShulker = y + 34;
 		y = yShulker + 14;

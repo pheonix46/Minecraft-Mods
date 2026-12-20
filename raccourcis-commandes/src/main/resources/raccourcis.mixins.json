@@ -2,7 +2,7 @@
 	"required": true,
 	"package": "fr.raccourcis.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["AbstractContainerScreenAccessor", "AbstractContainerScreenMixin", "ConfirmLinkScreenMixin", "CreativeModeTabAccessor", "GuiGraphicsExtractorMixin", "ItemContainerContentsMixin", "ItemMixin"],
+	"client": ["AbstractContainerScreenAccessor", "AbstractContainerScreenMixin", "ConfirmLinkScreenMixin", "AntiPerteMixin", "JetEnMainMixin", "ChatComponentAccessor", "ChatComponentMixin", "ChatScreenMixin", "CreativeModeTabAccessor", "GuiGraphicsExtractorMixin", "ItemContainerContentsMixin", "ItemMixin"],
 	"injectors": {
 		"defaultRequire": 1
 	}

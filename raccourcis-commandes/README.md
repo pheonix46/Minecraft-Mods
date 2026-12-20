@@ -62,6 +62,17 @@ Commandes de départ : Établi `/craft`, Enclume `/anvil`, Tailleur de pierre `/
 - **Déposer dans le coffre** : le bouton entonnoir, sous ⇅ à côté d'un coffre, range dans le coffre les objets de votre inventaire **qu'il contient déjà** (barre d'action et cases verrouillées exclues). Les clics suivent la vitesse du tri.
 - **Recherche** : un champ « Rechercher… » à droite du coffre. Les objets qui correspondent sont encadrés, les autres grisés ; les boîtes de Shulker qui contiennent l'objet cherché sont encadrées aussi. Les accents sont ignorés. Échap ou Entrée pour quitter le champ.
 - **Cases verrouillées** : survolez une case de votre inventaire et appuyez sur **V** (modifiable dans Options → Contrôles). Un petit cadenas en haut à gauche de la case l'indique ; le tri et le dépôt n'y touchent plus. Encore V pour la déverrouiller.
+- **Anti-perte** : l'objet d'une case verrouillée ne peut pas être jeté (touche Q, Ctrl + Q, ou lâché hors de l'inventaire) ; il reste en main et un message le dit. Option (désactivée par défaut) : bloquer aussi le shift-clic et les touches 1-9 vers un coffre ou un menu du serveur. Le verrou protège la case, pas l'objet : rien ne le protège à la mort.
+
+## Chat amélioré
+
+Onglet **Chat** des réglages, chaque fonction s'active séparément ; tout se passe dans votre jeu, le serveur ne voit rien de différent.
+
+- **Heure** `[14:32]` devant chaque nouveau message.
+- **Messages répétés** regroupés en une ligne : « (x2) », « (x3) »…
+- **Historique** de 100, 300, 500 (par défaut) ou 1000 lignes, au lieu de 100.
+- **Ctrl + clic** sur une ligne du chat : elle est copiée dans le presse-papier, sans l'heure.
+- Réglages dans `config/raccourcis-chat.json`.
 - **Mémoire du coffre de l'Ender** : à chaque fermeture d'un coffre de l'Ender, son contenu est noté (pour chaque serveur et chaque monde). Au survol d'un coffre de l'Ender dans l'inventaire, une grille montre ce dernier contenu connu, avec depuis quand (« Vu il y a 5 min »). Enregistré dans `config/raccourcis-ender.json`.
 
 ## Navigateur dans le jeu
@@ -118,13 +129,14 @@ Le tableau de droite (scoreboard) garde son contenu (lignes, couleurs et ordre e
 ## Installation
 
 1. Il faut **Fabric Loader 0.20.1+** et **Fabric API** pour 26.3.
-2. Copiez [`telechargement/raccourcis-1.9.1-fabric-26.3.jar`](telechargement/raccourcis-1.9.1-fabric-26.3.jar) dans le dossier `mods` de votre profil (retirez l'ancienne version du mod s'il y en a une).
+2. Copiez [`telechargement/raccourcis-1.10.0-fabric-26.3.jar`](telechargement/raccourcis-1.10.0-fabric-26.3.jar) dans le dossier `mods` de votre profil (retirez l'ancienne version du mod s'il y en a une).
 3. Facultatif, pour le navigateur : ajoutez aussi [MCEF Modern](https://modrinth.com/mod/mcef-modern) 0.3.4+ pour 26.3 au dossier `mods`.
 
 Le mod ne fait rien qu'on ne puisse taper soi-même dans le chat, mais vérifiez que le serveur autorise les mods clients.
 
 ## Versions
 
+- **1.10.0** : chat amélioré (heure, messages répétés regroupés, historique plus long, Ctrl + clic pour copier) et anti-perte des objets verrouillés (Q, lâcher hors de l'inventaire, shift-clic en option).
 - **1.9.1** : le cadenas des cases verrouillées passe en haut à gauche, à cheval sur le bord de la case, pour ne plus cacher la barre d'usure des outils ; le fichier s'appelle désormais `raccourcis-<version>-fabric-<version de Minecraft>.jar`.
 - **1.9.0** : navigateur web dans le jeu (touche N, avec MCEF Modern, facultatif), bouton « Ouvrir dans le jeu » pour les liens du chat, raccourcis vers une adresse web, onglet « Navigateur » dans les réglages.
 - **1.8.1** : l'infobulle d'un objet passe de nouveau devant les cadenas et le surlignage de la recherche ; cadenas plus petit, en bas à gauche de la case, pour ne cacher ni l'objet ni la quantité.

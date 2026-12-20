@@ -50,8 +50,8 @@ public final class Verrous {
 			Minecraft minecraft = Minecraft.getInstance();
 			if (minecraft.player != null) {
 				minecraft.player.sendOverlayMessage(Component.literal(verrouillee
-						? Langue.t("Case verrouillée : le tri et le dépôt n'y toucheront plus.",
-								"Slot locked: sorting and deposit will leave it alone.")
+						? Langue.t("Case verrouillée : le tri et le dépôt n'y toucheront plus, et son objet ne peut pas être jeté.",
+								"Slot locked: sorting and deposit will leave it alone, and its item can't be dropped.")
 						: Langue.t("Case déverrouillée.", "Slot unlocked.")));
 			}
 			return false;

@@ -1,6 +1,7 @@
 package fr.raccourcis.gui;
 
 import fr.raccourcis.Langue;
+import fr.raccourcis.chat.EcranChat;
 import fr.raccourcis.entites.EcranEntites;
 import fr.raccourcis.navigateur.EcranReglagesNavigateur;
 import fr.raccourcis.scoreboard.EcranScoreboard;
@@ -10,7 +11,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * Base des réglages du mod : un seul écran, avec des onglets en haut (Raccourcis, Barre et tri,
- * Entités, Scoreboard, Navigateur). Ouvert depuis le bouton réglages (comparateur) de l'inventaire ou depuis Mod Menu.
+ * Entités, Scoreboard, Chat, Navigateur). Ouvert depuis le bouton réglages (comparateur) de l'inventaire ou depuis Mod Menu.
  */
 public abstract class EcranModerne extends Screen {
 	/** Haut de la zone sous les onglets. */
@@ -22,7 +23,7 @@ public abstract class EcranModerne extends Screen {
 
 	public enum Onglet {
 		RACCOURCIS("Raccourcis", "Shortcuts"), BARRE("Barre et tri", "Bar & sorting"), ENTITES("Entités", "Entities"),
-		SCOREBOARD("Scoreboard", "Scoreboard"), NAVIGATEUR("Navigateur", "Browser");
+		SCOREBOARD("Scoreboard", "Scoreboard"), CHAT("Chat", "Chat"), NAVIGATEUR("Navigateur", "Browser");
 
 		private final String nomFr;
 		private final String nomEn;
@@ -61,6 +62,7 @@ public abstract class EcranModerne extends Screen {
 			case BARRE -> new EcranBarre(parent);
 			case ENTITES -> new EcranEntites(parent);
 			case SCOREBOARD -> new EcranScoreboard(parent);
+			case CHAT -> new EcranChat(parent);
 			case NAVIGATEUR -> new EcranReglagesNavigateur(parent);
 		};
 	}

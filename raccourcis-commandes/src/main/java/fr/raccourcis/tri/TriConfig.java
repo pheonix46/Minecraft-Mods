@@ -39,6 +39,10 @@ public final class TriConfig {
 		java.util.List<Integer> casesVerrouillees = new java.util.ArrayList<>();
 		/** Grille du contenu des Shulker au survol, à la place de la liste de texte du jeu. */
 		boolean apercuShulker = true;
+		/** Un objet d'une case verrouillée ne peut pas être jeté (Q, ou lâché hors de l'inventaire). */
+		boolean antiJet = true;
+		/** Une case verrouillée ne part pas non plus vers un coffre ou un menu par shift-clic ou touche 1-9. */
+		boolean bloquerTransfert = false;
 	}
 
 	/** Ordre des boîtes de Shulker. Dans tous les cas, les boîtes renommées passent devant. */
@@ -112,6 +116,24 @@ public final class TriConfig {
 
 	public static void basculerApercuShulker() {
 		donnees.apercuShulker = !donnees.apercuShulker;
+		sauvegarder();
+	}
+
+	public static boolean antiJet() {
+		return donnees.antiJet;
+	}
+
+	public static void basculerAntiJet() {
+		donnees.antiJet = !donnees.antiJet;
+		sauvegarder();
+	}
+
+	public static boolean bloquerTransfert() {
+		return donnees.bloquerTransfert;
+	}
+
+	public static void basculerBloquerTransfert() {
+		donnees.bloquerTransfert = !donnees.bloquerTransfert;
 		sauvegarder();
 	}
 
