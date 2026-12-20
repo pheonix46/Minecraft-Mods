@@ -1,5 +1,6 @@
 package fr.raccourcis.tri;
 
+import fr.raccourcis.shulker.OrdreCreatif;
 import fr.raccourcis.shulker.Shulkers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Items;
@@ -8,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Calcule un tri sans rien toucher : on simule en mémoire chaque clic gauche, exactement
@@ -19,27 +21,72 @@ public final class PlanTri {
 	public record Clic(int caseZone, ItemStack[] zoneAvant, ItemStack curseurAvant) {
 	}
 
-	/**
-	 * Ordre du tri : par objet. Avec le réglage « Shulker par contenu », toutes les boîtes de Shulker sont
-	 * regroupées, celles qui contiennent le même objet principal côte à côte, puis par couleur ; les vides à la fin.
-	 */
+	/** Ordre du tri : par objet ; toutes les boîtes de Shulker sont regroupées, dans l'ordre de {@link #SHULKERS}. */
 	private static final Comparator<ItemStack> ORDRE = Comparator
 			.comparingInt(PlanTri::groupe)
-			.thenComparingInt(PlanTri::contenuShulker)
+			.thenComparing((a, b) -> Shulkers.estShulker(a) && Shulkers.estShulker(b) ? PlanTri.SHULKERS.compare(a, b) : 0)
 			.thenComparingInt((ItemStack s) -> BuiltInRegistries.ITEM.getId(s.getItem()))
 			.thenComparing(s -> s.getHoverName().getString())
 			.thenComparing(s -> s.getComponentsPatch().toString())
 			.thenComparing(Comparator.comparingInt(ItemStack::getCount).reversed());
 
+	/**
+	 * Ordre des boîtes de Shulker entre elles :
+	 * vides au début (si réglé), puis les boîtes renommées par ordre alphabétique, puis les autres selon le réglage,
+	 * puis les vides à la fin. « Par contenu » : une seule sorte d'objet avant les mélanges, objets dans l'ordre de
+	 * l'inventaire créatif, les plus pleines d'abord, puis la couleur.
+	 */
+	private static final Comparator<ItemStack> SHULKERS = Comparator
+			.comparingInt(PlanTri::rangShulker)
+			.thenComparing(PlanTri::nomPerso)
+			.thenComparing(PlanTri::selonReglage)
+			.thenComparing(PlanTri::parContenu)
+			.thenComparingInt(Shulkers::rangCouleur);
+
+	/** 0 : vides au début ; 1 : renommées ; 2 : les autres ; 3 : vides à la fin. */
+	private static int rangShulker(ItemStack s) {
+		if (Shulkers.nommee(s)) {
+			return 1;
+		}
+		if (Shulkers.vide(s)) {
+			return TriConfig.shulkerVidesDebut() ? 0 : 3;
+		}
+		return 2;
+	}
+
+	private static String nomPerso(ItemStack s) {
+		return Shulkers.nommee(s) ? s.getCustomName().getString().toLowerCase(Locale.ROOT) : "";
+	}
+
+	private static int selonReglage(ItemStack a, ItemStack b) {
+		if (Shulkers.nommee(a) || Shulkers.vide(a)) {
+			return 0;
+		}
+		return switch (TriConfig.ordreShulker()) {
+			case CONTENU -> 0;
+			case COULEUR -> Integer.compare(Shulkers.rangCouleur(a), Shulkers.rangCouleur(b));
+			case NOM -> a.getHoverName().getString().compareToIgnoreCase(b.getHoverName().getString());
+		};
+	}
+
+	private static int parContenu(ItemStack a, ItemStack b) {
+		Shulkers.Resume ra = Shulkers.resume(a);
+		Shulkers.Resume rb = Shulkers.resume(b);
+		int c = Boolean.compare(!ra.pure(), !rb.pure());
+		if (c == 0) {
+			c = Integer.compare(OrdreCreatif.rang(ra.principal()), OrdreCreatif.rang(rb.principal()));
+		}
+		if (c == 0) {
+			c = Double.compare(rb.remplissage(), ra.remplissage());
+		}
+		return c;
+	}
+
 	private static int groupe(ItemStack s) {
-		if (TriConfig.shulkerParContenu() && Shulkers.estShulker(s)) {
+		if (Shulkers.estShulker(s)) {
 			return BuiltInRegistries.ITEM.getId(Items.SHULKER_BOX);
 		}
 		return BuiltInRegistries.ITEM.getId(s.getItem());
-	}
-
-	private static int contenuShulker(ItemStack s) {
-		return TriConfig.shulkerParContenu() && Shulkers.estShulker(s) ? Shulkers.objetPrincipal(s) : 0;
 	}
 
 	private final ItemStack[] zone;
@@ -111,22 +158,33 @@ public final class PlanTri {
 		}
 	}
 
-	/** Étape 2 : placer les piles dans l'ordre, les cases vides à la fin. */
+	/**
+	 * Étape 2 : placer les piles dans l'ordre, les cases vides à la fin. Si les boîtes de Shulker ne doivent
+	 * pas bouger, leurs cases sont mises de côté : le reste est trié dans les autres cases, autour d'elles.
+	 */
 	private void ordonner() {
+		boolean fixes = !TriConfig.deplacerShulker();
+		List<Integer> places = new ArrayList<>();
 		List<ItemStack> voulu = new ArrayList<>();
-		for (ItemStack s : zone) {
-			if (!s.isEmpty()) {
-				voulu.add(s.copy());
+		for (int i = 0; i < zone.length; i++) {
+			if (fixes && Shulkers.estShulker(zone[i])) {
+				continue;
+			}
+			places.add(i);
+			if (!zone[i].isEmpty()) {
+				voulu.add(zone[i].copy());
 			}
 		}
 		voulu.sort(ORDRE);
-		for (int i = 0; i < voulu.size(); i++) {
-			ItemStack cible = voulu.get(i);
+		for (int k = 0; k < voulu.size(); k++) {
+			int i = places.get(k);
+			ItemStack cible = voulu.get(k);
 			if (identique(zone[i], cible)) {
 				continue;
 			}
 			int source = -1;
-			for (int j = i + 1; j < zone.length; j++) {
+			for (int m = k + 1; m < places.size(); m++) {
+				int j = places.get(m);
 				if (identique(zone[j], cible)) {
 					source = j;
 					break;

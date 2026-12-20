@@ -21,6 +21,7 @@ public class EcranBarre extends EcranModerne {
 	private int largeur;
 	private int yApercu;
 	private int yTri;
+	private int yShulker;
 	/** Hauteur de la zone d'aperçu : elle grandit avec le nombre de lignes de la barre. */
 	private int hauteurApercu = 54;
 
@@ -63,12 +64,30 @@ public class EcranBarre extends EcranModerne {
 		vitesse.setAlerte(ticks <= 1);
 		vitesse.active = TriConfig.active();
 		y += 24;
-		option(0, y, col, "Shulker : " + (TriConfig.shulkerParContenu() ? "par contenu" : "par couleur"),
-				Component.literal("Par contenu : les boîtes de Shulker qui contiennent le même objet sont rangées côte à côte, "
-						+ "puis par couleur ; les vides à la fin.\nPar couleur : comme les autres objets."),
-				TriConfig::basculerShulkerParContenu).active = TriConfig.active();
-		option(1, y, col, "Aperçu des Shulker : " + (TriConfig.apercuShulker() ? "Oui" : "Non"),
-				Component.literal("Au survol d'une boîte de Shulker, une grille avec les icônes de son contenu."),
+
+		yShulker = y + 34;
+		y = yShulker + 14;
+		option(0, y, col, "Ordre : " + TriConfig.ordreShulker().nom,
+				Component.literal("""
+						Par contenu : une seule sorte d'objet avant les mélanges, objets dans l'ordre de \
+						l'inventaire créatif, les plus pleines d'abord.
+						Par couleur : couleur, puis contenu.
+						Par nom : ordre alphabétique du nom affiché.
+						Dans tous les cas, les boîtes renommées passent devant."""),
+				TriConfig::ordreShulkerSuivant).active = TriConfig.active() && TriConfig.deplacerShulker();
+		option(1, y, col, "Boîtes vides : " + (TriConfig.shulkerVidesDebut() ? "au début" : "à la fin"),
+				Component.literal("Place des boîtes de Shulker vides (non renommées)."),
+				TriConfig::basculerShulkerVidesDebut).active = TriConfig.active() && TriConfig.deplacerShulker();
+		y += 24;
+		option(0, y, col, "Déplacer les Shulker : " + (TriConfig.deplacerShulker() ? "Oui" : "Non"),
+				Component.literal("Non : le tri range tout le reste autour des boîtes, qui restent à leur place."),
+				TriConfig::basculerDeplacerShulker).active = TriConfig.active();
+		option(1, y, col, "Jauge de remplissage : " + (TriConfig.jaugeShulker() ? "Oui" : "Non"),
+				Component.literal("Une barre sous l'icône de chaque boîte : elle se remplit avec la boîte, rouge quand elle est pleine."),
+				TriConfig::basculerJaugeShulker);
+		y += 24;
+		option(0, y, col, "Aperçu au survol : " + (TriConfig.apercuShulker() ? "Oui" : "Non"),
+				Component.literal("Au survol d'une boîte de Shulker, une grille avec les icônes de son contenu et un résumé."),
 				TriConfig::basculerApercuShulker);
 
 		boutonTermine(x0 + largeur - 90, this.height - 30, 90);
@@ -137,6 +156,7 @@ public class EcranBarre extends EcranModerne {
 		super.extractRenderState(g, mouseX, mouseY, partialTick);
 		section(g, "Barre de l'inventaire", x0, HAUT);
 		section(g, "Aperçu", x0, yApercu);
-		section(g, "Tri des coffres et de l'inventaire, boîtes de Shulker", x0, yTri);
+		section(g, "Tri des coffres et de l'inventaire", x0, yTri);
+		section(g, "Boîtes de Shulker", x0, yShulker);
 	}
 }

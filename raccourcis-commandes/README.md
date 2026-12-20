@@ -22,7 +22,14 @@ Commandes de départ : Établi `/craft`, Enclume `/anvil`, Tailleur de pierre `/
 - **Inventaire** : bouton **⇅** dans la barre, juste avant le bouton réglages. Trie les 27 cases principales (la barre d'action et l'armure ne bougent pas).
 - **Coffres** : bouton **⇅** à droite du coffre, pour les coffres (simples et doubles), coffres piégés, tonneaux, boîtes de Shulker et coffres de l'Ender **ouverts par clic droit sur le bloc**. Pas dans les menus de plugins ni avec `/ec`.
 - Le tri regroupe les piles incomplètes d'un même objet, puis range tout dans l'ordre, cases vides à la fin.
-- **Boîtes de Shulker** : rangées ensemble, celles qui contiennent le même objet principal côte à côte, puis par couleur, les vides à la fin (réglage « Shulker : par contenu / par couleur »). Le contenu d'une Shulker rangée dans un coffre ne peut pas être trié (le jeu ne permet pas de l'ouvrir là) ; posée et ouverte, elle a son bouton ⇅.
+- **Boîtes de Shulker** : rangées ensemble. Les boîtes renommées passent devant, par ordre alphabétique. Les autres suivent le réglage « Ordre » :
+  - **par contenu** (par défaut) : une seule sorte d'objet avant les mélanges, objets dans l'ordre de l'inventaire créatif, les plus pleines d'abord ;
+  - **par couleur** : la couleur, puis le contenu ;
+  - **par nom** : ordre alphabétique du nom affiché.
+
+  Les boîtes vides vont à la fin ou au début (réglage « Boîtes vides »). Avec « Déplacer les Shulker : Non », le tri range tout le reste autour des boîtes, qui restent à leur place.
+
+  Le contenu d'une Shulker rangée dans un coffre ne peut pas être trié (le jeu ne permet pas de l'ouvrir là) ; posée et ouverte, elle a son bouton ⇅.
 - Pendant le tri le bouton devient **■** : cliquez pour arrêter.
 
 ### Prudence (anticheat)
@@ -54,7 +61,9 @@ Commandes de départ : Établi `/craft`, Enclume `/anvil`, Tailleur de pierre `/
 
 - Au survol d'une boîte de Shulker, une **grille** montre son contenu (icônes et quantités, à leur place), à la place de la liste de texte du jeu.
 - La grille et le cadre de l'infobulle prennent la **couleur de la boîte**.
-- Réglage « Aperçu des Shulker : Oui / Non » dans l'onglet Barre et tri.
+- Sous la grille, un **résumé** : cases occupées et quantité (« 2/27 cases · 128 Pierre »), ou nombre de sortes d'objets pour une boîte mélangée.
+- Une **jauge de remplissage** sous l'icône de chaque boîte, comme celle du sac : bleue, rouge quand la boîte est pleine.
+- Réglages « Aperçu au survol » et « Jauge de remplissage » dans la section Boîtes de Shulker de l'onglet Barre et tri.
 
 ## Compteur d'entités
 
@@ -87,12 +96,13 @@ Le tableau de droite (scoreboard) garde son contenu (lignes, couleurs et ordre e
 ## Installation
 
 1. Il faut **Fabric Loader 0.20.1+** et **Fabric API** pour 26.3.
-2. Copiez [`telechargement/raccourcis-commandes-1.6.0.jar`](telechargement/raccourcis-commandes-1.6.0.jar) dans le dossier `mods` de votre profil.
+2. Copiez [`telechargement/raccourcis-commandes-1.7.0.jar`](telechargement/raccourcis-commandes-1.7.0.jar) dans le dossier `mods` de votre profil.
 
 Le mod ne fait rien qu'on ne puisse taper soi-même dans le chat, mais vérifiez que le serveur autorise les mods clients.
 
 ## Versions
 
+- **1.7.0** : tri des Shulker affiné (boîtes renommées devant, ordre de l'inventaire créatif, les plus pleines d'abord, ordre par contenu / couleur / nom, vides au début ou à la fin, Shulker laissées en place au choix), jauge de remplissage et résumé du contenu.
 - **1.6.0** : boîtes de Shulker triées par contenu, aperçu du contenu en grille aux couleurs de la boîte.
 - **1.5.5** : compteur d'entités déplaçable à la souris, taille à la molette.
 - **1.5.0** : un seul bouton réglages et un écran à onglets (aussi dans Mod Menu), opacité et lignes de la barre réglables, tous les écrans modernisés.

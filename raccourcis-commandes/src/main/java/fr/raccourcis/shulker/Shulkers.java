@@ -54,12 +54,29 @@ public final class Shulkers {
 	}
 
 	/**
-	 * L'objet le plus présent dans la boîte (identifiant de registre), pour ranger côte à côte les boîtes
-	 * qui contiennent la même chose. Une boîte vide renvoie la plus grande valeur : elle passe après.
+	 * Ce que contient une boîte : l'objet le plus présent (null si vide), le nombre de sortes d'objets,
+	 * les cases occupées, la quantité de l'objet principal et le remplissage (de 0 à 1, en piles pleines).
 	 */
-	public static int objetPrincipal(ItemStack pile) {
+	public record Resume(Item principal, int sortes, int casesOccupees, int totalPrincipal, double remplissage, int cases) {
+		public boolean vide() {
+			return principal == null;
+		}
+
+		/** Une seule sorte d'objet dans la boîte. */
+		public boolean pure() {
+			return sortes == 1;
+		}
+	}
+
+	public static Resume resume(ItemStack pile) {
 		Map<Item, Integer> totaux = new HashMap<>();
-		contenu(pile).nonEmptyItemCopyStream().forEach(s -> totaux.merge(s.getItem(), s.getCount(), Integer::sum));
+		int[] occupees = {0};
+		double[] remplissage = {0};
+		contenu(pile).nonEmptyItemCopyStream().forEach(s -> {
+			totaux.merge(s.getItem(), s.getCount(), Integer::sum);
+			occupees[0]++;
+			remplissage[0] += (double) s.getCount() / Math.max(1, s.getMaxStackSize());
+		});
 		Item principal = null;
 		int meilleur = -1;
 		for (Map.Entry<Item, Integer> e : totaux.entrySet()) {
@@ -69,6 +86,18 @@ public final class Shulkers {
 				meilleur = e.getValue();
 			}
 		}
-		return principal == null ? Integer.MAX_VALUE : BuiltInRegistries.ITEM.getId(principal);
+		int cases = cases(pile).size();
+		return new Resume(principal, totaux.size(), occupees[0], Math.max(0, meilleur), Math.min(1, remplissage[0] / cases), cases);
+	}
+
+	/** Boîte renommée par le joueur (à l'enclume). */
+	public static boolean nommee(ItemStack pile) {
+		return pile.getCustomName() != null;
+	}
+
+	/** Ordre des couleurs du jeu ; la Shulker violette d'origine (sans teinture) en premier. */
+	public static int rangCouleur(ItemStack pile) {
+		DyeColor couleur = couleur(pile.getItem());
+		return couleur == null ? -1 : couleur.getId();
 	}
 }

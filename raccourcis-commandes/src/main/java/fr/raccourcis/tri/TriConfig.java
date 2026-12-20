@@ -24,10 +24,29 @@ public final class TriConfig {
 	private static final class Donnees {
 		boolean active = true;
 		int ticksEntreClics = 3;
-		/** Boîtes de Shulker regroupées par contenu (sinon : par couleur, comme les autres objets). */
-		boolean shulkerParContenu = true;
+		/** Ancien réglage (1.6.0), repris une fois dans ordreShulker. */
+		Boolean shulkerParContenu;
+		/** Ordre des boîtes de Shulker entre elles. */
+		OrdreShulker ordreShulker;
+		/** Boîtes vides au début plutôt qu'à la fin. */
+		boolean shulkerVidesDebut = false;
+		/** Faux : le tri laisse les boîtes de Shulker à leur place. */
+		boolean deplacerShulker = true;
+		/** Jauge de remplissage sur l'icône des boîtes de Shulker. */
+		boolean jaugeShulker = true;
 		/** Grille du contenu des Shulker au survol, à la place de la liste de texte du jeu. */
 		boolean apercuShulker = true;
+	}
+
+	/** Ordre des boîtes de Shulker. Dans tous les cas, les boîtes renommées passent devant. */
+	public enum OrdreShulker {
+		CONTENU("par contenu"), COULEUR("par couleur"), NOM("par nom");
+
+		public final String nom;
+
+		OrdreShulker(String nom) {
+			this.nom = nom;
+		}
 	}
 
 	private TriConfig() {
@@ -42,12 +61,39 @@ public final class TriConfig {
 		sauvegarder();
 	}
 
-	public static boolean shulkerParContenu() {
-		return donnees.shulkerParContenu;
+	public static OrdreShulker ordreShulker() {
+		return donnees.ordreShulker == null ? OrdreShulker.CONTENU : donnees.ordreShulker;
 	}
 
-	public static void basculerShulkerParContenu() {
-		donnees.shulkerParContenu = !donnees.shulkerParContenu;
+	public static void ordreShulkerSuivant() {
+		donnees.ordreShulker = OrdreShulker.values()[(ordreShulker().ordinal() + 1) % OrdreShulker.values().length];
+		sauvegarder();
+	}
+
+	public static boolean shulkerVidesDebut() {
+		return donnees.shulkerVidesDebut;
+	}
+
+	public static void basculerShulkerVidesDebut() {
+		donnees.shulkerVidesDebut = !donnees.shulkerVidesDebut;
+		sauvegarder();
+	}
+
+	public static boolean deplacerShulker() {
+		return donnees.deplacerShulker;
+	}
+
+	public static void basculerDeplacerShulker() {
+		donnees.deplacerShulker = !donnees.deplacerShulker;
+		sauvegarder();
+	}
+
+	public static boolean jaugeShulker() {
+		return donnees.jaugeShulker;
+	}
+
+	public static void basculerJaugeShulker() {
+		donnees.jaugeShulker = !donnees.jaugeShulker;
 		sauvegarder();
 	}
 
@@ -103,6 +149,13 @@ public final class TriConfig {
 				Donnees lues = GSON.fromJson(lecteur, Donnees.class);
 				if (lues != null) {
 					donnees = lues;
+					if (donnees.ordreShulker == null) {
+						// 1.6.0 « par couleur » = Shulker rangées comme les autres objets, donc par couleur.
+						donnees.ordreShulker = Boolean.FALSE.equals(donnees.shulkerParContenu)
+								? OrdreShulker.COULEUR : OrdreShulker.CONTENU;
+						donnees.shulkerParContenu = null;
+						sauvegarder();
+					}
 					return;
 				}
 			} catch (Exception e) {

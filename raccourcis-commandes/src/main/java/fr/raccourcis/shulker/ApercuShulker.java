@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Optional;
 
 /** Données de l'aperçu (ce qui est dans la boîte) ; dessiné par {@link Grille}. */
-public record ApercuShulker(NonNullList<ItemStack> cases, DyeColor couleur, boolean shulker) implements TooltipComponent {
+public record ApercuShulker(NonNullList<ItemStack> cases, DyeColor couleur, boolean shulker, Shulkers.Resume resume) implements TooltipComponent {
 	private static final int CASE = 18;
 	private static final int COLONNES = 9;
 
@@ -22,7 +22,30 @@ public record ApercuShulker(NonNullList<ItemStack> cases, DyeColor couleur, bool
 		if (!TriConfig.apercuShulker() || pile.isEmpty() || Shulkers.vide(pile)) {
 			return Optional.empty();
 		}
-		return Optional.of(new ApercuShulker(Shulkers.cases(pile), Shulkers.couleur(pile.getItem()), Shulkers.estShulker(pile)));
+		return Optional.of(new ApercuShulker(Shulkers.cases(pile), Shulkers.couleur(pile.getItem()), Shulkers.estShulker(pile),
+				Shulkers.resume(pile)));
+	}
+
+	/** Résumé sous la grille, par exemple « 19/27 cases · 1 152 Pierre » ou « 4 sortes, surtout Pierre ». */
+	private String texteResume() {
+		String debut = resume.casesOccupees() + "/" + resume.cases() + " cases · ";
+		String nom = new ItemStack(resume.principal()).getHoverName().getString();
+		return resume.pure()
+				? debut + nombre(resume.totalPrincipal()) + " " + nom
+				: debut + resume.sortes() + " sortes, surtout " + nom;
+	}
+
+	/** 1152 → « 1 152 » (espace simple : la police du jeu n'a pas l'espace fine). */
+	private static String nombre(int n) {
+		String brut = Integer.toString(n);
+		StringBuilder texte = new StringBuilder();
+		for (int i = 0; i < brut.length(); i++) {
+			if (i > 0 && (brut.length() - i) % 3 == 0) {
+				texte.append(' ');
+			}
+			texte.append(brut.charAt(i));
+		}
+		return texte.toString();
 	}
 
 	/** Mélange deux couleurs RGB : {@code part} de la seconde. */
@@ -62,12 +85,12 @@ public record ApercuShulker(NonNullList<ItemStack> cases, DyeColor couleur, bool
 
 		@Override
 		public int getHeight(Font police) {
-			return lignes() * CASE + 6;
+			return lignes() * CASE + 6 + 11;
 		}
 
 		@Override
 		public int getWidth(Font police) {
-			return COLONNES * CASE + 2;
+			return Math.max(COLONNES * CASE + 2, police.width(apercu.texteResume()));
 		}
 
 		@Override
@@ -83,6 +106,7 @@ public record ApercuShulker(NonNullList<ItemStack> cases, DyeColor couleur, bool
 			g.fill(x, y, x + 1, y + h, 0xFF000000 | eclaircir(teinte));
 			g.fill(x + w - 1, y, x + w, y + h, 0xFF000000 | eclaircir(teinte));
 			int caseFond = 0xFF000000 | melange(teinte, 0x101218, 0.8f);
+			g.text(police, apercu.texteResume(), x, y + h + 3, 0xFFC8CDD6);
 			for (int i = 0; i < apercu.cases().size(); i++) {
 				int cx = x + 1 + (i % COLONNES) * CASE;
 				int cy = y + 1 + (i / COLONNES) * CASE;
