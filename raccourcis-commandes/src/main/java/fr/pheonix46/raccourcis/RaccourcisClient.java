@@ -4,6 +4,9 @@ import fr.pheonix46.raccourcis.entites.CompteurEntites;
 import fr.pheonix46.raccourcis.entites.EcranEntites;
 import fr.pheonix46.raccourcis.entites.EntitesConfig;
 import fr.pheonix46.raccourcis.gui.BoutonModerne;
+import fr.pheonix46.raccourcis.scoreboard.EcranScoreboard;
+import fr.pheonix46.raccourcis.scoreboard.ScoreboardConfig;
+import fr.pheonix46.raccourcis.scoreboard.ScoreboardModerne;
 import fr.pheonix46.raccourcis.gui.Cadres;
 import fr.pheonix46.raccourcis.gui.EcranConfiguration;
 import fr.pheonix46.raccourcis.mixin.AbstractContainerScreenAccessor;
@@ -53,6 +56,8 @@ public class RaccourcisClient implements ClientModInitializer {
 		Trieur.enregistrer();
 		EntitesConfig.charger();
 		CompteurEntites.enregistrer();
+		ScoreboardConfig.charger();
+		ScoreboardModerne.enregistrer();
 		ScreenEvents.AFTER_INIT.register(RaccourcisClient::apresOuverture);
 	}
 
@@ -102,6 +107,11 @@ public class RaccourcisClient implements ClientModInitializer {
 				.append(Component.literal("\nRéglages et entités à afficher ou masquer (touche J : afficher/masquer)")
 						.withStyle(ChatFormatting.GRAY))));
 		boutons.add(entites);
+		BoutonModerne scoreboard = BoutonModerne.icone(new ItemStack(Items.MAP), Component.literal("Scoreboard"),
+				b -> minecraft.gui.setScreen(new EcranScoreboard(inventaire)));
+		scoreboard.setTooltip(Tooltip.create(Component.literal("Scoreboard")
+				.append(Component.literal("\nStyle et placement libre du tableau de droite").withStyle(ChatFormatting.GRAY))));
+		boutons.add(scoreboard);
 		BoutonModerne reglages = BoutonModerne.texte(Component.literal("✎"), BoutonModerne.TAILLE,
 				b -> minecraft.gui.setScreen(new EcranConfiguration(inventaire)));
 		reglages.setTooltip(Tooltip.create(Component.literal("Modifier les raccourcis et la vitesse du tri")));

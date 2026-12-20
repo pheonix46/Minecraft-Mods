@@ -1,6 +1,6 @@
 # Raccourcis de commandes
 
-Mod **Fabric** côté client pour **Minecraft Java 26.3** : une barre de boutons au-dessus de l'inventaire pour lancer vos commandes de serveur (ou envoyer un message dans le chat) en un clic, un **tri prudent** de l'inventaire et des coffres, et un **compteur d'entités** à l'écran.
+Mod **Fabric** côté client pour **Minecraft Java 26.3** : une barre de boutons au-dessus de l'inventaire pour lancer vos commandes de serveur (ou envoyer un message dans le chat) en un clic, un **tri prudent** de l'inventaire et des coffres, un **compteur d'entités** à l'écran, et un **scoreboard** restylé à placer librement.
 
 ## Fonctionnement
 
@@ -65,15 +65,27 @@ Un petit panneau, du même style que la barre, affiche les entités autour de vo
 
 Le mod ne compte que les entités que le serveur envoie à votre jeu : la portée réelle dépend donc du serveur.
 
+## Scoreboard
+
+Le tableau de droite (scoreboard) garde son contenu (lignes, couleurs et ordre envoyés par le serveur), mais prend le style de la barre et se place où vous voulez.
+
+- Bouton **carte** dans la barre de l'inventaire : l'écran de placement, sans flou, avec le tableau à sa vraie place.
+  - **Glissez** le tableau à la souris : il s'aimante aux bords et au centre de l'écran.
+  - **Molette** sur le tableau : taille de 50 % à 200 %.
+  - **Style** : Moderne, D'origine (le tableau du jeu) ou Masqué ; **Fond** : léger, moyen ou fort ; **Nombres** : afficher ou masquer les nombres rouges ; **Position d'origine**.
+- La position est enregistrée en proportion de l'écran : le tableau reste au même endroit si la fenêtre change de taille.
+- Réglages dans `config/raccourcis-scoreboard.json`.
+
 ## Installation
 
 1. Il faut **Fabric Loader 0.20.1+** et **Fabric API** pour 26.3.
-2. Copiez [`telechargement/raccourcis-commandes-1.3.0.jar`](telechargement/raccourcis-commandes-1.3.0.jar) dans le dossier `mods` de votre profil.
+2. Copiez [`telechargement/raccourcis-commandes-1.4.0.jar`](telechargement/raccourcis-commandes-1.4.0.jar) dans le dossier `mods` de votre profil.
 
 Le mod ne fait rien qu'on ne puisse taper soi-même dans le chat, mais vérifiez que le serveur autorise les mods clients.
 
 ## Versions
 
+- **1.4.0** : scoreboard restylé, placement libre à la souris, taille à la molette.
 - **1.3.0** : compteur d'entités à l'écran, avec réglages simplifiés et règles Auto / Toujours / Jamais.
 - **1.2.0** : nouveau style (cadre et boutons modernes), bouton « ← Inventaire » après un raccourci, réglage de la vitesse du tri en jeu.
 - **1.1.0** : tri prudent de l'inventaire et des coffres.
