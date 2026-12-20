@@ -71,14 +71,14 @@ public final class Verrous {
 		}
 	}
 
-	/** Appelé après l'objet, avant la quantité : le cadenas en bas à gauche de la case. */
+	/** Appelé après l'objet, avant la quantité : le cadenas en haut à gauche, à cheval sur le bord de la case (loin de la barre d'usure et de la quantité). */
 	public static void cadenas(AbstractContainerScreen<?> ecran, GuiGraphicsExtractor g, Slot slot) {
 		if (concernee(ecran, slot)) {
-			cadenas(g, slot.x, slot.y + 10);
+			cadenas(g, slot.x - 2, slot.y - 2);
 		}
 	}
 
-	/** Petit cadenas de 5 × 6 pixels (avec son contour), placé en bas à gauche de la case. */
+	/** Petit cadenas de 5 × 6 pixels (avec son contour), placé en haut à gauche de la case. */
 	private static void cadenas(GuiGraphicsExtractor g, int x, int y) {
 		int anse = 0xFFD8DCE3;
 		int corps = 0xFFF2C94C;

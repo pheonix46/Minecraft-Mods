@@ -6,6 +6,11 @@ base {
 	archivesName = 'raccourcis-commandes'
 }
 
+// Nom du fichier : raccourcis-<version du mod>-fabric-<version de Minecraft>.jar
+tasks.named('jar') {
+	archiveFileName = "raccourcis-${project.version}-fabric-${project.minecraft_version}.jar"
+}
+
 repositories {
 	// Mod Menu (uniquement pour afficher le bouton « Config » dans la liste des mods)
 	maven {
