@@ -1,5 +1,8 @@
 package fr.pheonix46.raccourcis;
 
+import fr.pheonix46.raccourcis.entites.CompteurEntites;
+import fr.pheonix46.raccourcis.entites.EcranEntites;
+import fr.pheonix46.raccourcis.entites.EntitesConfig;
 import fr.pheonix46.raccourcis.gui.BoutonModerne;
 import fr.pheonix46.raccourcis.gui.Cadres;
 import fr.pheonix46.raccourcis.gui.EcranConfiguration;
@@ -20,6 +23,8 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -46,6 +51,8 @@ public class RaccourcisClient implements ClientModInitializer {
 		RaccourcisConfig.charger();
 		TriConfig.charger();
 		Trieur.enregistrer();
+		EntitesConfig.charger();
+		CompteurEntites.enregistrer();
 		ScreenEvents.AFTER_INIT.register(RaccourcisClient::apresOuverture);
 	}
 
@@ -89,6 +96,12 @@ public class RaccourcisClient implements ClientModInitializer {
 		if (tri != null) {
 			boutons.add(tri);
 		}
+		BoutonModerne entites = BoutonModerne.icone(new ItemStack(Items.SPYGLASS), Component.literal("Compteur d'entités"),
+				b -> minecraft.gui.setScreen(new EcranEntites(inventaire)));
+		entites.setTooltip(Tooltip.create(Component.literal("Compteur d'entités")
+				.append(Component.literal("\nRéglages et entités à afficher ou masquer (touche J : afficher/masquer)")
+						.withStyle(ChatFormatting.GRAY))));
+		boutons.add(entites);
 		BoutonModerne reglages = BoutonModerne.texte(Component.literal("✎"), BoutonModerne.TAILLE,
 				b -> minecraft.gui.setScreen(new EcranConfiguration(inventaire)));
 		reglages.setTooltip(Tooltip.create(Component.literal("Modifier les raccourcis et la vitesse du tri")));

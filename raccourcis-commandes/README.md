@@ -1,6 +1,6 @@
 # Raccourcis de commandes
 
-Mod **Fabric** côté client pour **Minecraft Java 26.3** : une barre de boutons au-dessus de l'inventaire pour lancer vos commandes de serveur (ou envoyer un message dans le chat) en un clic, et un **tri prudent** de l'inventaire et des coffres.
+Mod **Fabric** côté client pour **Minecraft Java 26.3** : une barre de boutons au-dessus de l'inventaire pour lancer vos commandes de serveur (ou envoyer un message dans le chat) en un clic, un **tri prudent** de l'inventaire et des coffres, et un **compteur d'entités** à l'écran.
 
 ## Fonctionnement
 
@@ -49,15 +49,32 @@ Commandes de départ : Établi `/craft`, Enclume `/anvil`, Tailleur de pierre `/
 
 `ticksEntreClics` est le nombre de ticks entre deux clics (le bouton de vitesse le modifie) ; vous pouvez aussi l'éditer à la main, ou mettez `"active": false` pour retirer les boutons de tri. Testez d'abord sur un coffre sans importance.
 
+## Compteur d'entités
+
+Un petit panneau, du même style que la barre, affiche les entités autour de vous : l'œuf d'apparition, le nom et le nombre de chaque entité, les plus nombreuses en premier, avec le total en haut. La couleur du nombre indique la famille (rouge : hostile, vert : animal, bleu : aquatique, violet : chauve-souris, doré : joueur).
+
+- **Touche J** : afficher ou masquer (modifiable dans Options → Contrôles).
+- Bouton **longue-vue** dans la barre de l'inventaire : les réglages, sans aucun nombre à taper :
+  - **Affichage** (Oui / Non), **Position** (un des 4 coins), **Portée** (16, 32, 64, 128 blocs ou tout le chargé) ;
+  - **Compter** (créatures seulement, ou tout : objets au sol, chariots, flèches…), **Lignes** (5, 8, 12, 20 ou toutes), **Taille** (petite, normale, grande).
+- À la place des listes blanche et noire : une seule liste de toutes les entités, avec recherche. Pour chacune, un clic choisit :
+  - **Auto** : affichée si présente ;
+  - **Toujours** : épinglée en haut, même à 0 ;
+  - **Jamais** : masquée.
+- Réglages enregistrés dans `config/raccourcis-entites.json`.
+
+Le mod ne compte que les entités que le serveur envoie à votre jeu : la portée réelle dépend donc du serveur.
+
 ## Installation
 
 1. Il faut **Fabric Loader 0.20.1+** et **Fabric API** pour 26.3.
-2. Copiez [`telechargement/raccourcis-commandes-1.2.0.jar`](telechargement/raccourcis-commandes-1.2.0.jar) dans le dossier `mods` de votre profil.
+2. Copiez [`telechargement/raccourcis-commandes-1.3.0.jar`](telechargement/raccourcis-commandes-1.3.0.jar) dans le dossier `mods` de votre profil.
 
 Le mod ne fait rien qu'on ne puisse taper soi-même dans le chat, mais vérifiez que le serveur autorise les mods clients.
 
 ## Versions
 
+- **1.3.0** : compteur d'entités à l'écran, avec réglages simplifiés et règles Auto / Toujours / Jamais.
 - **1.2.0** : nouveau style (cadre et boutons modernes), bouton « ← Inventaire » après un raccourci, réglage de la vitesse du tri en jeu.
 - **1.1.0** : tri prudent de l'inventaire et des coffres.
 - **1.0.0** : barre de raccourcis configurable en jeu.

@@ -3,7 +3,7 @@
 	"id": "raccourcis",
 	"version": "${version}",
 	"name": "Raccourcis de commandes",
-	"description": "Une barre de boutons au-dessus de l'inventaire pour lancer vos commandes de serveur (ou envoyer un message) en un clic, et un tri prudent des coffres et de l'inventaire. Configurable en jeu.",
+	"description": "Une barre de boutons au-dessus de l'inventaire pour lancer vos commandes de serveur (ou envoyer un message) en un clic, un tri prudent des coffres et de l'inventaire, et un compteur d'entités à l'écran. Configurable en jeu.",
 	"authors": ["pheonix46"],
 	"license": "MIT",
 	"icon": "assets/raccourcis/icon.png",
