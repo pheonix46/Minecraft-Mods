@@ -16,6 +16,7 @@ import fr.raccourcis.coffre.Recherche;
 import fr.raccourcis.coffre.Verrous;
 import fr.raccourcis.shulker.MemoireEnder;
 import fr.raccourcis.tri.Depot;
+import fr.raccourcis.tri.Retrait;
 import fr.raccourcis.tri.TriConfig;
 import fr.raccourcis.tri.Trieur;
 import fr.raccourcis.shulker.ApercuShulker;
@@ -63,6 +64,7 @@ public class RaccourcisClient implements ClientModInitializer {
 		TriConfig.charger();
 		Trieur.enregistrer();
 		Depot.enregistrer();
+		Retrait.enregistrer();
 		Verrous.enregistrer();
 		MemoireEnder.charger();
 		Navigateur.enregistrer();
@@ -96,7 +98,7 @@ public class RaccourcisClient implements ClientModInitializer {
 		}
 		// La recherche passe avant les verrous : quand on écrit, la touche V va dans le champ.
 		if (ecran instanceof ContainerScreen || ecran instanceof ShulkerBoxScreen) {
-			Recherche.ajouter(menu, () -> outilsCoffre ? 2 * (BoutonModerne.TAILLE + 2) : 0);
+			Recherche.ajouter(menu, () -> outilsCoffre ? 3 * (BoutonModerne.TAILLE + 2) : 0);
 		}
 		Verrous.installer(menu);
 		boolean ouvertParRaccourci = System.currentTimeMillis() - derniereCommande <= DELAI_RACCOURCI_MS;
@@ -175,14 +177,23 @@ public class RaccourcisClient implements ClientModInitializer {
 				"\nEnvoie dans le coffre les objets de l'inventaire qu'il contient déjà (sauf barre d'action et cases verrouillées).",
 				"\nMoves into the chest the items it already contains (except hotbar and locked slots).").copy()
 				.withStyle(ChatFormatting.GRAY))));
+		BoutonModerne retrait = BoutonModerne.icone(new ItemStack(Items.DROPPER), Langue.c("Retirer", "Withdraw"),
+				b -> Retrait.lancer(minecraft));
+		retrait.setTooltip(Tooltip.create(Langue.c("Retirer", "Withdraw").copy().append(Langue.c(
+				"\nPrend dans le coffre les objets que vous avez déjà dans l'inventaire (cases principales et barre d'action). S'arrête si l'inventaire est plein.",
+				"\nTakes from the chest the items you already have in your inventory (main slots and hotbar). Stops when your inventory is full.").copy()
+				.withStyle(ChatFormatting.GRAY))));
 		Screens.getWidgets(coffre).add(tri);
 		Screens.getWidgets(coffre).add(depot);
+		Screens.getWidgets(coffre).add(retrait);
 		Runnable placer = () -> {
 			AbstractContainerScreenAccessor acces = (AbstractContainerScreenAccessor) coffre;
 			tri.setX(acces.raccourcis$getLeftPos() + acces.raccourcis$getImageWidth() + 2);
 			tri.setY(acces.raccourcis$getTopPos());
 			depot.setX(tri.getX());
 			depot.setY(tri.getY() + BoutonModerne.TAILLE + 2);
+			retrait.setX(tri.getX());
+			retrait.setY(depot.getY() + BoutonModerne.TAILLE + 2);
 		};
 		placer.run();
 		ScreenEvents.beforeExtract(coffre).register((s, graphics, x, y, delta) -> {

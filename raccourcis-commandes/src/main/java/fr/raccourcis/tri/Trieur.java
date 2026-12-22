@@ -93,7 +93,7 @@ public final class Trieur {
 			arreter(minecraft, Langue.t("Tri annulé.", "Sorting cancelled."));
 			return;
 		}
-		if (Depot.enCours()) {
+		if (Depot.enCours() || Retrait.enCours()) {
 			return;
 		}
 		LocalPlayer joueur = minecraft.player;

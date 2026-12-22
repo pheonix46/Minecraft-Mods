@@ -41,7 +41,7 @@ public final class Depot {
 
 	public static void lancer(Minecraft minecraft) {
 		LocalPlayer joueur = minecraft.player;
-		if (joueur == null || minecraft.gameMode == null || enCours() || Trieur.enCours()) {
+		if (joueur == null || minecraft.gameMode == null || enCours() || Retrait.enCours() || Trieur.enCours()) {
 			return;
 		}
 		if (joueur.isCreative() || joueur.isSpectator()) {

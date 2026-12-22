@@ -60,6 +60,7 @@ Commandes de départ : Établi `/craft`, Enclume `/anvil`, Tailleur de pierre `/
 ## Outils des coffres
 
 - **Déposer dans le coffre** : le bouton entonnoir, sous ⇅ à côté d'un coffre, range dans le coffre les objets de votre inventaire **qu'il contient déjà** (barre d'action et cases verrouillées exclues). Les clics suivent la vitesse du tri.
+- **Retirer** (bouton dropper, sous l'entonnoir) : prend dans le coffre les piles dont l'objet est déjà dans votre inventaire (cases principales et barre d'action). C'est l'inverse du dépôt rapide ; il s'arrête proprement quand l'inventaire est plein.
 - **Recherche** : un champ « Rechercher… » à droite du coffre. Les objets qui correspondent sont encadrés, les autres grisés ; les boîtes de Shulker qui contiennent l'objet cherché sont encadrées aussi. Les accents sont ignorés. Échap ou Entrée pour quitter le champ. Réglage « Recherche » (onglet Barre et tri) : **Discret** (cadre bleu fin), **Marqué** (par défaut : cadre jaune épais, voile coloré, autres cases assombries) ou **Très visible** (le cadre pulse).
 - **Cases verrouillées** : survolez une case de votre inventaire et appuyez sur **V** (modifiable dans Options → Contrôles). Un petit cadenas en haut à gauche de la case l'indique ; le tri et le dépôt n'y touchent plus. Encore V pour la déverrouiller.
 - **Anti-perte** : l'objet d'une case verrouillée ne peut pas être jeté (touche Q, Ctrl + Q, ou lâché hors de l'inventaire) ; il reste en main et un message le dit. Option (désactivée par défaut) : bloquer aussi le shift-clic et les touches 1-9 vers un coffre ou un menu du serveur. Le verrou protège la case, pas l'objet : rien ne le protège à la mort.
@@ -130,13 +131,14 @@ Le tableau de droite (scoreboard) garde son contenu (lignes, couleurs et ordre e
 ## Installation
 
 1. Il faut **Fabric Loader 0.20.1+** et **Fabric API** pour 26.3.
-2. Copiez [`telechargement/raccourcis-1.12.0-fabric-26.3.jar`](telechargement/raccourcis-1.12.0-fabric-26.3.jar) dans le dossier `mods` de votre profil (retirez l'ancienne version du mod s'il y en a une).
+2. Copiez [`telechargement/raccourcis-1.13.0-fabric-26.3.jar`](telechargement/raccourcis-1.13.0-fabric-26.3.jar) dans le dossier `mods` de votre profil (retirez l'ancienne version du mod s'il y en a une).
 3. Facultatif, pour le navigateur : ajoutez aussi [MCEF Modern](https://modrinth.com/mod/mcef-modern) 0.3.4+ pour 26.3 au dossier `mods`.
 
 Le mod ne fait rien qu'on ne puisse taper soi-même dans le chat, mais vérifiez que le serveur autorise les mods clients.
 
 ## Versions
 
+- **1.13.0** : nouveau bouton « Retirer » à droite des coffres : prend dans le coffre les objets que vous avez déjà dans l'inventaire (inverse du dépôt rapide), s'arrête si l'inventaire est plein.
 - **1.12.0** : le clavier fonctionne enfin dans les pages web du navigateur (Minecraft 26.3 n'envoie plus les caractères tapés sans demande du champ), recherche des coffres plus visible (réglage Discret / Marqué / Très visible) et bouton « ← Inventaire » réglable, avec un mode « Partout » pour tous les menus de conteneur.
 - **1.11.0** : enregistrement du chat dans des fichiers texte par jour (désactivé par défaut), avec conservation et taille maximale réglables, messages privés exclus par défaut.
 - **1.10.1** : toute la configuration est rangée dans un seul dossier, `config/raccourcis-commandes/` (un fichier par fonction). Les anciens fichiers `config/raccourcis-*.json` sont déplacés automatiquement au premier lancement : copie, vérification, puis suppression de l'ancien seulement si la copie est identique.
