@@ -43,9 +43,17 @@ public class EcranBarre extends EcranModerne {
 				Component.literal(Langue.t("Nombre maximum de boutons par ligne. Auto : jusqu'à 12, lignes équilibrées.", "Maximum number of buttons per row. Auto: up to 12, balanced rows.")),
 				BarreConfig::parLigneSuivant);
 		y += 24;
-		option(0, y, col, Langue.t("Bouton « ← Inventaire » : ", "\"← Inventory\" button: ") + (BarreConfig.retour() ? Langue.t("Oui", "Yes") : Langue.t("Non", "No")),
-				Component.literal(Langue.t("Après un raccourci qui ouvre un menu (/craft, /anvil…), un bouton pour revenir à l'inventaire.", "After a shortcut that opens a menu (/craft, /anvil…), a button to go back to the inventory.")),
-				BarreConfig::basculerRetour);
+		option(0, y, col, Langue.t("Bouton « ← Inventaire » : ", "\"← Inventory\" button: ") + BarreConfig.nomModeRetour(),
+				Component.literal(Langue.francais() ? """
+						Un bouton pour fermer un menu et revenir à l'inventaire.
+						Jamais : pas de bouton.
+						Après un raccourci : seulement dans un menu ouvert par un raccourci (/craft, /anvil…).
+						Partout : dans tous les menus de conteneur (coffre, four, villageois, enclume, menus de plugins…).""" : """
+						A button to close a menu and go back to the inventory.
+						Never: no button.
+						After a shortcut: only in a menu opened by a shortcut (/craft, /anvil…).
+						Everywhere: in every container menu (chest, furnace, villager, anvil, plugin menus…)."""),
+				BarreConfig::modeRetourSuivant);
 
 		yApercu = y + 34;
 		construireApercu();
@@ -71,6 +79,18 @@ public class EcranBarre extends EcranModerne {
 		option(1, y, col, Langue.t("Bloquer le shift-clic : ", "Block shift-click: ") + (TriConfig.bloquerTransfert() ? Langue.t("Oui", "Yes") : Langue.t("Non", "No")),
 				Component.literal(Langue.t("Oui : une case verrouillée ne part pas non plus vers un coffre ou un menu du serveur (shift-clic, touches 1-9), par exemple un menu de vente.",
 						"Yes: a locked slot doesn't go to a chest or a server menu either (shift-click, 1-9 keys), for example a sell menu.")), TriConfig::basculerBloquerTransfert);
+		y += 24;
+		option(0, y, col, Langue.t("Recherche : ", "Search: ") + TriConfig.nomStyleRecherche(),
+				Component.literal(Langue.francais() ? """
+						Visibilité des objets trouvés par la recherche dans un coffre.
+						Discret : fin cadre bleu.
+						Marqué : cadre jaune épais et voile coloré, autres cases assombries.
+						Très visible : comme Marqué, avec un cadre qui pulse.""" : """
+						How visible the items found by a chest search are.
+						Subtle: thin blue frame.
+						Marked: thick yellow frame and a colored tint, other slots dimmed.
+						Very visible: like Marked, with a pulsing frame."""),
+				TriConfig::styleRechercheSuivant);
 		y += 24;
 
 		yShulker = y + 34;

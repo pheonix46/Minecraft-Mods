@@ -6,10 +6,10 @@ Mod **Fabric** côté client pour **Minecraft Java 26.3** : une barre de boutons
 
 - La barre est présentée dans un cadre sombre aux coins arrondis (opacité réglable) ; chaque bouton affiche l'icône d'un bloc ou d'un objet du jeu et, au survol, son nom et sa commande. Sur plusieurs lignes, les lignes sont équilibrées.
 - Un texte qui commence par `/` est envoyé comme **commande** (`/craft`, `/hiver`…), tout autre texte comme **message de chat** (« GG! »).
-- Quand un raccourci de commande ouvre un menu (`/craft`, `/anvil`…), un bouton **← Inventaire** apparaît au-dessus : un clic ferme le menu et rouvre directement l'inventaire, sans passer par Échap puis la touche d'inventaire.
+- Quand un raccourci de commande ouvre un menu (`/craft`, `/anvil`…), un bouton **← Inventaire** apparaît au-dessus : un clic ferme le menu et rouvre directement l'inventaire, sans passer par Échap puis la touche d'inventaire. Réglage « Jamais / Après un raccourci / Partout » : avec **Partout**, le bouton est dans tous les menus de conteneur (coffres, four, villageois, enclume, menus de plugins…), pas dans le chat, les pancartes ni les livres.
 - Le bouton **réglages** (un comparateur) au bout de la barre ouvre un seul écran pour tout le mod, avec des onglets :
   - **Raccourcis** : ↑ ↓ pour réordonner, ✔ / ✘ pour afficher ou masquer, ✕ pour supprimer ; nom, commande ou message, et icône (identifiant d'objet, par exemple `minecraft:anvil`, avec aperçu ; **Tab** complète l'identifiant) ; **+ Ajouter** (24 commandes maximum), **Réinitialiser**, **Annuler**, **Terminé**. Enregistré en quittant l'onglet ; « Annuler » oublie les changements.
-  - **Barre et tri** : opacité du fond de la barre (invisible à opaque), boutons par ligne (Auto, 6, 8, 10, 12, 16), bouton « ← Inventaire » oui ou non, tri activé ou non et sa vitesse. Un aperçu de la barre montre l'effet tout de suite.
+  - **Barre et tri** : opacité du fond de la barre (invisible à opaque), boutons par ligne (Auto, 6, 8, 10, 12, 16), bouton « ← Inventaire » (jamais, après un raccourci, partout), tri activé ou non et sa vitesse. Un aperçu de la barre montre l'effet tout de suite.
   - **Entités** et **Scoreboard** : voir plus bas.
 - L'écran rouvre le dernier onglet utilisé.
 - Avec **Mod Menu**, le même écran s'ouvre depuis le bouton « Config » du mod.
@@ -60,7 +60,7 @@ Commandes de départ : Établi `/craft`, Enclume `/anvil`, Tailleur de pierre `/
 ## Outils des coffres
 
 - **Déposer dans le coffre** : le bouton entonnoir, sous ⇅ à côté d'un coffre, range dans le coffre les objets de votre inventaire **qu'il contient déjà** (barre d'action et cases verrouillées exclues). Les clics suivent la vitesse du tri.
-- **Recherche** : un champ « Rechercher… » à droite du coffre. Les objets qui correspondent sont encadrés, les autres grisés ; les boîtes de Shulker qui contiennent l'objet cherché sont encadrées aussi. Les accents sont ignorés. Échap ou Entrée pour quitter le champ.
+- **Recherche** : un champ « Rechercher… » à droite du coffre. Les objets qui correspondent sont encadrés, les autres grisés ; les boîtes de Shulker qui contiennent l'objet cherché sont encadrées aussi. Les accents sont ignorés. Échap ou Entrée pour quitter le champ. Réglage « Recherche » (onglet Barre et tri) : **Discret** (cadre bleu fin), **Marqué** (par défaut : cadre jaune épais, voile coloré, autres cases assombries) ou **Très visible** (le cadre pulse).
 - **Cases verrouillées** : survolez une case de votre inventaire et appuyez sur **V** (modifiable dans Options → Contrôles). Un petit cadenas en haut à gauche de la case l'indique ; le tri et le dépôt n'y touchent plus. Encore V pour la déverrouiller.
 - **Anti-perte** : l'objet d'une case verrouillée ne peut pas être jeté (touche Q, Ctrl + Q, ou lâché hors de l'inventaire) ; il reste en main et un message le dit. Option (désactivée par défaut) : bloquer aussi le shift-clic et les touches 1-9 vers un coffre ou un menu du serveur. Le verrou protège la case, pas l'objet : rien ne le protège à la mort.
 
@@ -130,13 +130,14 @@ Le tableau de droite (scoreboard) garde son contenu (lignes, couleurs et ordre e
 ## Installation
 
 1. Il faut **Fabric Loader 0.20.1+** et **Fabric API** pour 26.3.
-2. Copiez [`telechargement/raccourcis-1.11.0-fabric-26.3.jar`](telechargement/raccourcis-1.11.0-fabric-26.3.jar) dans le dossier `mods` de votre profil (retirez l'ancienne version du mod s'il y en a une).
+2. Copiez [`telechargement/raccourcis-1.12.0-fabric-26.3.jar`](telechargement/raccourcis-1.12.0-fabric-26.3.jar) dans le dossier `mods` de votre profil (retirez l'ancienne version du mod s'il y en a une).
 3. Facultatif, pour le navigateur : ajoutez aussi [MCEF Modern](https://modrinth.com/mod/mcef-modern) 0.3.4+ pour 26.3 au dossier `mods`.
 
 Le mod ne fait rien qu'on ne puisse taper soi-même dans le chat, mais vérifiez que le serveur autorise les mods clients.
 
 ## Versions
 
+- **1.12.0** : le clavier fonctionne enfin dans les pages web du navigateur (Minecraft 26.3 n'envoie plus les caractères tapés sans demande du champ), recherche des coffres plus visible (réglage Discret / Marqué / Très visible) et bouton « ← Inventaire » réglable, avec un mode « Partout » pour tous les menus de conteneur.
 - **1.11.0** : enregistrement du chat dans des fichiers texte par jour (désactivé par défaut), avec conservation et taille maximale réglables, messages privés exclus par défaut.
 - **1.10.1** : toute la configuration est rangée dans un seul dossier, `config/raccourcis-commandes/` (un fichier par fonction). Les anciens fichiers `config/raccourcis-*.json` sont déplacés automatiquement au premier lancement : copie, vérification, puis suppression de l'ancien seulement si la copie est identique.
 - **1.10.0** : chat amélioré (heure, messages répétés regroupés, historique plus long, Ctrl + clic pour copier) et anti-perte des objets verrouillés (Q, lâcher hors de l'inventaire, shift-clic en option).

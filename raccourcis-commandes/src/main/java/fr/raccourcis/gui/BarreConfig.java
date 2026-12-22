@@ -43,6 +43,8 @@ public final class BarreConfig {
 		Opacite opacite = Opacite.FORTE;
 		int parLigne = 0;
 		boolean retour = true;
+		/** Avec « retour » : le bouton est aussi dans tous les menus, pas seulement après un raccourci. */
+		boolean retourPartout = false;
 	}
 
 	private static Donnees donnees = new Donnees();
@@ -88,6 +90,31 @@ public final class BarreConfig {
 	public static void basculerRetour() {
 		donnees.retour = !donnees.retour;
 		sauvegarder();
+	}
+
+	/** Le bouton « ← Inventaire » apparaît dans tous les menus de conteneur, pas seulement après un raccourci. */
+	public static boolean retourPartout() {
+		return donnees.retour && donnees.retourPartout;
+	}
+
+	/** 0 = jamais, 1 = après un raccourci, 2 = partout. */
+	public static int modeRetour() {
+		return !donnees.retour ? 0 : donnees.retourPartout ? 2 : 1;
+	}
+
+	public static void modeRetourSuivant() {
+		int suivant = (modeRetour() + 1) % 3;
+		donnees.retour = suivant > 0;
+		donnees.retourPartout = suivant == 2;
+		sauvegarder();
+	}
+
+	public static String nomModeRetour() {
+		return switch (modeRetour()) {
+			case 0 -> fr.raccourcis.Langue.t("Jamais", "Never");
+			case 1 -> fr.raccourcis.Langue.t("Après un raccourci", "After a shortcut");
+			default -> fr.raccourcis.Langue.t("Partout", "Everywhere");
+		};
 	}
 
 	public static void charger() {

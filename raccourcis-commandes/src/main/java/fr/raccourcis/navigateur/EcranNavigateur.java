@@ -195,6 +195,7 @@ public final class EcranNavigateur extends Screen {
 					navigateur = attente.join().createBrowser(pageDeDepart(), false);
 					redimensionner();
 					navigateur.setFocus(true);
+					saisiePage(true);
 				}
 			}
 		}
@@ -233,6 +234,15 @@ public final class EcranNavigateur extends Screen {
 		adresse.setFocused(false);
 		setFocused(null);
 		navigateur.setFocus(true);
+		saisiePage(true);
+	}
+
+	/**
+	 * Depuis Minecraft 26.3 le jeu n'envoie les caractères tapés que si un champ de texte l'a demandé (SDL).
+	 * La page web n'est pas un champ du jeu : on le demande nous-mêmes quand elle a le focus.
+	 */
+	private void saisiePage(boolean actif) {
+		Minecraft.getInstance().onTextInputFocusChange(this, actif);
 	}
 
 	// --- Dessin ---
@@ -293,6 +303,7 @@ public final class EcranNavigateur extends Screen {
 			adresse.setFocused(false);
 			setFocused(null);
 			navigateur.setFocus(true);
+			saisiePage(true);
 			navigateur.onMouseClicked(versPage(evenement), double_);
 			return true;
 		}
@@ -387,6 +398,7 @@ public final class EcranNavigateur extends Screen {
 
 	@Override
 	public void removed() {
+		saisiePage(false);
 		if (navigateur != null) {
 			NavigateurConfig.retenir(navigateur.getCefBrowser().getURL());
 			navigateur.close();

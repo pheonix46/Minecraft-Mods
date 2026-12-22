@@ -100,7 +100,7 @@ public class RaccourcisClient implements ClientModInitializer {
 		}
 		Verrous.installer(menu);
 		boolean ouvertParRaccourci = System.currentTimeMillis() - derniereCommande <= DELAI_RACCOURCI_MS;
-		if (BarreConfig.retour() && (ouvertParRaccourci || ecran == ecranDuRaccourci)) {
+		if (BarreConfig.retour() && (BarreConfig.retourPartout() || ouvertParRaccourci || ecran == ecranDuRaccourci)) {
 			derniereCommande = 0;
 			ecranDuRaccourci = ecran;
 			ajouterRetour(minecraft, menu);

@@ -43,6 +43,8 @@ public final class TriConfig {
 		boolean antiJet = true;
 		/** Une case verrouillée ne part pas non plus vers un coffre ou un menu par shift-clic ou touche 1-9. */
 		boolean bloquerTransfert = false;
+		/** Visibilité de la recherche dans un coffre : 0 discret, 1 marqué (défaut), 2 très visible. */
+		int styleRecherche = 1;
 	}
 
 	/** Ordre des boîtes de Shulker. Dans tous les cas, les boîtes renommées passent devant. */
@@ -135,6 +137,24 @@ public final class TriConfig {
 	public static void basculerBloquerTransfert() {
 		donnees.bloquerTransfert = !donnees.bloquerTransfert;
 		sauvegarder();
+	}
+
+	/** 0 discret, 1 marqué, 2 très visible. */
+	public static int styleRecherche() {
+		return Math.max(0, Math.min(2, donnees.styleRecherche));
+	}
+
+	public static void styleRechercheSuivant() {
+		donnees.styleRecherche = (styleRecherche() + 1) % 3;
+		sauvegarder();
+	}
+
+	public static String nomStyleRecherche() {
+		return switch (styleRecherche()) {
+			case 0 -> Langue.t("Discret", "Subtle");
+			case 1 -> Langue.t("Marqué", "Marked");
+			default -> Langue.t("Très visible", "Very visible");
+		};
 	}
 
 	public static boolean verrouillee(int caseInventaire) {

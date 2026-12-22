@@ -5,6 +5,7 @@ import fr.raccourcis.Langue;
 import fr.raccourcis.gui.ChampModerne;
 import fr.raccourcis.mixin.AbstractContainerScreenAccessor;
 import fr.raccourcis.shulker.Shulkers;
+import fr.raccourcis.tri.TriConfig;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
@@ -94,14 +95,30 @@ public final class Recherche {
 		}
 		int x = slot.x;
 		int y = slot.y;
+		int style = TriConfig.styleRecherche();
 		if (correspond(slot.getItem(), cherche)) {
-			g.fill(x - 1, y - 1, x + 17, y, ACCENT);
-			g.fill(x - 1, y + 16, x + 17, y + 17, ACCENT);
-			g.fill(x - 1, y, x, y + 16, ACCENT);
-			g.fill(x + 16, y, x + 17, y + 16, ACCENT);
+			if (style == 0) {
+				cadre(g, x, y, 1, ACCENT);
+				return;
+			}
+			// Marqué : cadre jaune de 2 pixels et voile ; très visible : le tout pulse doucement.
+			double pulse = style == 2 ? (Math.sin(System.currentTimeMillis() / 220.0) + 1) / 2 : 1;
+			int alphaCadre = style == 2 ? 150 + (int) (105 * pulse) : 255;
+			int alphaVoile = style == 2 ? 30 + (int) (70 * pulse) : 64;
+			g.fill(x, y, x + 16, y + 16, (alphaVoile << 24) | 0xFFD23F);
+			cadre(g, x, y, 2, (alphaCadre << 24) | 0xFFD23F);
 		} else {
-			g.fill(x, y, x + 16, y + 16, 0xB0101218);
+			g.fill(x, y, x + 16, y + 16, style == 0 ? 0xB0101218 : 0xD0101218);
 		}
+	}
+
+	/** Un cadre de « epaisseur » pixels autour de la case (16 x 16). */
+	private static void cadre(GuiGraphicsExtractor g, int x, int y, int epaisseur, int couleur) {
+		int e = epaisseur;
+		g.fill(x - e, y - e, x + 16 + e, y, couleur);
+		g.fill(x - e, y + 16, x + 16 + e, y + 16 + e, couleur);
+		g.fill(x - e, y, x, y + 16, couleur);
+		g.fill(x + 16, y, x + 16 + e, y + 16, couleur);
 	}
 
 	private static boolean correspond(ItemStack pile, String cherche) {
